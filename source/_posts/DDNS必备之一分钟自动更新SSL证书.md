@@ -1,6 +1,7 @@
 ---
 title: DDNS必备之一分钟自动更新SSL证书
 date: 2024-12-23 14:50:23
+categories: 服务部署
 tags:
 - 网络
 - DDNS
@@ -39,7 +40,7 @@ toc: true # 是否启用内容索引
 
 登陆PC控制台 👉 👉 👉 **[获取安装命令](https://httpsok.com/p/4c9n)** ，然后到服务器执行即可。
 
-![httsok.com 控制台-复制并执行安装命令](https://dsm.gwbiao.eu.org:8089/i/202412/202412231734941608.png)
+![httsok.com 控制台-复制并执行安装命令](https://cdn.jsdelivr.net/gh/GGGWB/blog-img/image/202412231734941608.png)
 
 温馨提示
 
@@ -50,10 +51,10 @@ toc: true # 是否启用内容索引
 
 **❗❗❗根据您的实际情况**，添对应的DNS解析记录。[DNS配置参考](https://httpsok.com/doc/guide/dns.html)
 
-![httsok-DNS解析配置参考](https://dsm.gwbiao.eu.org:8089/i/202412/202412231734941616.png)
+![httsok-DNS解析配置参考](https://cdn.jsdelivr.net/gh/GGGWB/blog-img/image/202412231734941616.png)
 
 ## 三、完成
 
 SSL证书自动续期就这么简单，快去控制台查看自己的证书吧。
 
-![httsok控制台-证书管理](https://dsm.gwbiao.eu.org:8089/i/202412/202412231734941624.png)
+![httsok控制台-证书管理](https://cdn.jsdelivr.net/gh/GGGWB/blog-img/image/202412231734941624.png)

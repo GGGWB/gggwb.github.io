@@ -1,6 +1,7 @@
 ---
 title: 保姆级教程搭建免费博客（Hexo+GitHub+Vercel+自定义域名+主题）
 date: 2023-11-21 22:44:54
+categories: 个人博客
 tags: 个人博客
 toc: true # 是否启用内容索引
 ---
@@ -33,11 +34,11 @@ toc: true # 是否启用内容索引
 
 我选了一个简单的主题，如下所示：
 
-![截屏2023-11-20 23.09.19](https://dsm.gwbiao.eu.org:8089/i/202311/202311201700494132.png)
+![截屏2023-11-20 23.09.19](https://cdn.jsdelivr.net/gh/GGGWB/blog-img/image/202311201700494132.png)
 
 当然也可以有很多绚丽的主题：
 
-![image-20231120233124619](https://dsm.gwbiao.eu.org:8089/i/202311/202311201700494286.png)
+![image-20231120233124619](https://cdn.jsdelivr.net/gh/GGGWB/blog-img/image/202311201700494286.png)
 
 话不多说，开始教程。
 
@@ -115,7 +116,7 @@ toc: true # 是否启用内容索引
 
 * 打开浏览器输入`http://localhost:4000/`，可以看到示例博客，在终端或者cmd中按`Ctrl  C`结束服务
 
-![image-20231121163100246](https://dsm.gwbiao.eu.org:8089/i/202311/202311211700555465.png)
+![image-20231121163100246](https://cdn.jsdelivr.net/gh/GGGWB/blog-img/image/202311211700555465.png)
 
 
 # 2.正式编写博客
@@ -177,7 +178,7 @@ toc: true # 是否启用内容索引
 
 * 首先需要新建一个GitHub仓库，存储后续发布的文章，如图所示；
 
-![image-20231121164018989](https://dsm.gwbiao.eu.org:8089/i/202311/202311211700556023.png)
+![image-20231121164018989](https://cdn.jsdelivr.net/gh/GGGWB/blog-img/image/202311211700556023.png)
 
 * 要创建一个和你用户名相同的仓库，后面加.github.io，这样在部署到GitHub page的时候，才会被识别，
 
@@ -195,7 +196,7 @@ toc: true # 是否启用内容索引
   	branch: master  # 默认采用 master 分支同步代码
   ```
 
-![image-20231121164300209](https://dsm.gwbiao.eu.org:8089/i/202311/202311211700556184.png)
+![image-20231121164300209](https://cdn.jsdelivr.net/gh/GGGWB/blog-img/image/202311211700556184.png)
 
 
 * 安装发布扩展包
@@ -269,26 +270,26 @@ toc: true # 是否启用内容索引
   }
   ```
 
-![image-20231121171101493](https://dsm.gwbiao.eu.org:8089/i/202311/202311211700557865.png)
+<img src="https://cdn.jsdelivr.net/gh/GGGWB/blog-img/image/202311211700557865.png" alt="image-20231121171101493" style="zoom:50%;" />
 
 5. 该域名需要在腾讯云或者阿里云免费进行dns解析，登陆腾讯云/搜索dns/点击云解析dns
 
-   ![image-20231121172001797](https://dsm.gwbiao.eu.org:8089/i/202311/202311211700558405.png)
+   ![image-20231121172001797](https://cdn.jsdelivr.net/gh/GGGWB/blog-img/image/202311211700558405.png)
 
 
 * 点击控制台
 
-![image-20231121172112156](https://dsm.gwbiao.eu.org:8089/i/202311/202311211700558475.png)
+![image-20231121172112156](https://cdn.jsdelivr.net/gh/GGGWB/blog-img/image/202311211700558475.png)
 
 
    * 点击添加域名，新建一条cname如下
 
-![image-20231121172225382](https://dsm.gwbiao.eu.org:8089/i/202311/202311211700558548.png)
+![image-20231121172225382](https://cdn.jsdelivr.net/gh/GGGWB/blog-img/image/202311211700558548.png)
 
 
    * 在vercel中，点击你的博客/Settings/Domains/Add这里添加自己的域名；点击add以后，会自动刷新看该域名是否被解析，也就是需要配置腾讯云的云解析DNS，配置内容也给出了，我这里是给个示例，没有在腾讯云解析，所以报了无效配置，按上面流程来的话，应该是正常配置的。
 
-![image-20231121172716322](https://dsm.gwbiao.eu.org:8089/i/202311/202311211700558839.png)
+![image-20231121172716322](https://cdn.jsdelivr.net/gh/GGGWB/blog-img/image/202311211700558839.png)
 
 
 * 注：vercel也可以在dashboard中直接导入GitHub仓库。

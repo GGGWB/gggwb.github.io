@@ -41,15 +41,13 @@ openVPN客户端连接服务端成功，可以ping通以及通过ip地址192.168
 
 * 查看光猫背后的用户名密码并登录，不需要超级管理员
 
-<div style="text-align:center;">
-<img src="https://dsm.gwbiao.eu.org:8089/i/202404/202404121712853495.png" style="zoom:50%;" />
-</div>
+<img src="https://cdn.jsdelivr.net/gh/GGGWB/blog-img/image/202404121712853495.png" alt="image-20240412165502101" style="zoom:50%;" />
+
 
 * 进入<安全>-<防火墙>-<攻击保护设置>-取消勾选**Ipv6Spi**
 
-<div style="text-align:center;">
-<img src="https://dsm.gwbiao.eu.org:8089/i/202404/202404121712853567.png" alt="image-20240412003925441" style="zoom:50%;" />
-</div>
+<img src="https://cdn.jsdelivr.net/gh/GGGWB/blog-img/image/202404121712853567.png" alt="image-20240412165502101" style="zoom:50%;" />
+
 
 * 完成，外网ipv6访问全部内网设备
 
@@ -57,22 +55,19 @@ openVPN客户端连接服务端成功，可以ping通以及通过ip地址192.168
 可以通过ipv6的openVPN连接ikuai，但不能访问内网设备
 * openvpn服务端配置：
 
-<div style="text-align:center;">
-<img src="https://dsm.gwbiao.eu.org:8089/i/202404/202404121712904565.png" alt="img" style="zoom:50%;" />
-</div>
+<img src="https://cdn.jsdelivr.net/gh/GGGWB/blog-img/image/202404121712904565.png" alt="image-20240412165502101" style="zoom:50%;" />
 
-<div style="text-align:center;">
-<img src="https://dsm.gwbiao.eu.org:8089/i/202404/202404121712904591.png" alt="img" style="zoom:50%;" />
-</div>
+<img src="https://cdn.jsdelivr.net/gh/GGGWB/blog-img/image/202404121712904591.png" alt="image-20240412165502101" style="zoom:50%;" />
+
 
 * openvpn客户端配置
-<div style="text-align:center;">
-<img src="https://dsm.gwbiao.eu.org:8089/i/202404/202404121712904619.png" alt="img" style="zoom:50%;" />
-</div>
+
+<img src="https://cdn.jsdelivr.net/gh/GGGWB/blog-img/image/202404121712904619.png" alt="image-20240412165502101" style="zoom:50%;" />
+
 
 * 配置<认证计费>-<认证账号管理>-<账号管理>，账户名/密码随便写，openVPN客户端登录时用，其他如下
 
-<img src="https://dsm.gwbiao.eu.org:8089/i/202404/202404121712912104.png" alt="image-20240412165502101" style="zoom:50%;" />
+<img src="https://cdn.jsdelivr.net/gh/GGGWB/blog-img/image/202404121712912104.png" alt="image-20240412165502101" style="zoom:50%;" />
 
 ## 问题2解决办法：新增静态路由
 

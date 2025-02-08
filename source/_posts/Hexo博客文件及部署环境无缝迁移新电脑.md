@@ -1,6 +1,7 @@
 ---
 title: Hexo博客文件及部署环境无缝迁移新电脑
 date: 2025-01-08 19:07:56
+categories: 个人博客
 tags: 个人博客
 toc: false # 是否启用内容索引
 ---
