@@ -8,5 +8,10 @@
   ],
   "alias": "blog.gwbiao.eu.org",
   "buildCommand": "npm run build",
-  "outputDirectory": "public"
+  "outputDirectory": "public",
+  "build": {
+    "env": {
+      "NODE_VERSION": "22.x"
+    }
+  }
 }
