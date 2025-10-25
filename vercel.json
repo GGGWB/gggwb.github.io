@@ -7,11 +7,6 @@
     }
   ],
   "alias": "blog.gwbiao.eu.org",
-  "functions": {
-    "api/**/*.{js,ts}": {
-      "runtime": "nodejs22.x"
-    }
-  },
   "buildCommand": "npm run build",
   "outputDirectory": "public"
 }
