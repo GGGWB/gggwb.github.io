@@ -285,8 +285,12 @@ a:focus {
 }
 
 a:focus {
-  outline: 5px auto -webkit-focus-ring-color;
-  outline-offset: -2px;
+  outline: none;
+}
+
+a:focus-visible {
+  outline: 2px solid rgba(10, 110, 189, 0.5);
+  outline-offset: 2px;
 }
 
 figure {
@@ -9214,4 +9218,16 @@ body.okayNav-loaded {
   .navbar-fixed-bottom .navbar-collapse {
     max-height: 200px;
   }
+}
+
+@font-face {
+  font-family: 'LuoxiaGuwu';
+  src: url('/fonts/LXGWBrightGB-Regular.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+}
+
+/* 设置全局字体 */
+body {
+  font-family: 'LuoxiaGuwu', serif;
 }

@@ -115,3 +115,8 @@ backup:
     type: git
     repository:
        github: git@github.com:GGGWB/gggwb.github.io.git,main
+mathjax:
+  enable: true
+  per_page: false
+  cdn: https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js
+
