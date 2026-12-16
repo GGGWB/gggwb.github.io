@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang=zh>
+<head>
+  <meta charset="utf-8">
+  
+  <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, minimal-ui">
+  <meta name="renderer" content="webkit">
+  <meta http-equiv="Cache-Control" content="no-transform" />
+  <meta http-equiv="Cache-Control" content="no-siteapp" />
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="format-detection" content="telephone=no,email=no,adress=no">
+  <!-- Color theme for statusbar -->
+  <meta name="theme-color" content="#000000" />
+  <!-- 强制页面在当前窗口以独立页面显示,防止别人在框架里调用页面 -->
+  <meta http-equiv="window-target" content="_top" />
+  
+  
+  <title>让 AI 只做判断题：TypeSafe Jev 决策模型深度体验（附申请方式与实测成本） | 欢迎来到浪浪山</title>
+  <meta name="description" content="最近 AI 圈挺热闹的一件事，不是又出了个会写文章的大模型，而是出了个拒绝写文章的模型——TypeSafe AI 的 Jev。 我简单玩了几个小时，用官方 API 前前后后调了 1500 多次，一共花了不到 0.5 美元。这篇文章把申请方式、官网资料、玩法思路和我的实测一次性聊清楚，感兴趣的可以直接抄作业。 🧠 Jev 是什么：一个「不会说话」的 AI先说背景：TypeSafe AI 是旧金山一">
+<meta property="og:type" content="article">
+<meta property="og:title" content="让 AI 只做判断题：TypeSafe Jev 决策模型深度体验（附申请方式与实测成本）">
+<meta property="og:url" content="http://gggwb.github.io/2026/09/19/%E8%AE%A9AI%E5%8F%AA%E5%81%9A%E5%88%A4%E6%96%AD%E9%A2%98%EF%BC%9ATypeSafe-Jev%E5%86%B3%E7%AD%96%E6%A8%A1%E5%9E%8B%E6%B7%B1%E5%BA%A6%E4%BD%93%E9%AA%8C%E4%B8%8E%E5%AE%9E%E6%B5%8B/index.html">
+<meta property="og:site_name" content="Monster">
+<meta property="og:description" content="最近 AI 圈挺热闹的一件事，不是又出了个会写文章的大模型，而是出了个拒绝写文章的模型——TypeSafe AI 的 Jev。 我简单玩了几个小时，用官方 API 前前后后调了 1500 多次，一共花了不到 0.5 美元。这篇文章把申请方式、官网资料、玩法思路和我的实测一次性聊清楚，感兴趣的可以直接抄作业。 🧠 Jev 是什么：一个「不会说话」的 AI先说背景：TypeSafe AI 是旧金山一">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-09-19T12:30:00.000Z">
+<meta property="article:modified_time" content="2026-09-19T07:39:26.807Z">
+<meta property="article:author" content="郭文彪">
+<meta property="article:tag" content="AI">
+<meta property="article:tag" content="Jev">
+<meta property="article:tag" content="TypeSafe">
+<meta property="article:tag" content="决策模型">
+<meta property="article:tag" content="OpenRouter">
+<meta property="article:tag" content="Cloudflare">
+<meta name="twitter:card" content="summary">
+  <!-- Canonical links -->
+  <link rel="canonical" href="http://gggwb.github.io/2026/09/19/%E8%AE%A9AI%E5%8F%AA%E5%81%9A%E5%88%A4%E6%96%AD%E9%A2%98%EF%BC%9ATypeSafe-Jev%E5%86%B3%E7%AD%96%E6%A8%A1%E5%9E%8B%E6%B7%B1%E5%BA%A6%E4%BD%93%E9%AA%8C%E4%B8%8E%E5%AE%9E%E6%B5%8B/index.html">
+  
+    <link rel="alternate" href="/atom.xml" title="Monster" type="application/atom+xml">
+  
+  
+    <link rel="icon" href="/favicon.png" type="image/x-icon">
+  
+  
+<link rel="stylesheet" href="/css/style.css">
+
+  
+  
+  
+  
+<meta name="generator" content="Hexo 7.0.0"></head>
+
+
+<body class="main-center theme-purple" itemscope itemtype="http://schema.org/WebPage">
+  <header class="header" itemscope itemtype="http://schema.org/WPHeader">
+  <div class="slimContent">
+    <div class="navbar-header">
+      
+      
+      <div class="profile-block text-center">
+        <a id="avatar" href="https://github.com/gggwb" target="_blank">
+          <img class="img-circle img-rotate" src="/images/avatar.jpg" width="200" height="200">
+        </a>
+        <h2 id="name" class="hidden-xs hidden-sm">浪浪山小郎君</h2>
+        <h3 id="title" class="hidden-xs hidden-sm hidden-md">Developer</h3>
+        <small id="location" class="text-muted hidden-xs hidden-sm"><i class="icon icon-map-marker"></i> Beijing, China</small>
+      </div>
+      
+      <div class="search" id="search-form-wrap">
+
+    <form class="search-form sidebar-form">
+        <div class="input-group">
+            <input type="text" class="search-form-input form-control" placeholder="搜索" />
+            <span class="input-group-btn">
+                <button type="submit" class="search-form-submit btn btn-flat" onclick="return false;"><i class="icon icon-search"></i></button>
+            </span>
+        </div>
+    </form>
+    <div class="ins-search">
+  <div class="ins-search-mask"></div>
+  <div class="ins-search-container">
+    <div class="ins-input-wrapper">
+      <input type="text" class="ins-search-input" placeholder="想要查找什么..." x-webkit-speech />
+      <button type="button" class="close ins-close ins-selectable" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button>
+    </div>
+    <div class="ins-section-wrapper">
+      <div class="ins-section-container"></div>
+    </div>
+  </div>
+</div>
+
+
+</div>
+      <button class="navbar-toggle collapsed" type="button" data-toggle="collapse" data-target="#main-navbar" aria-controls="main-navbar" aria-expanded="false">
+        <span class="sr-only">Toggle navigation</span>
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+      </button>
+    </div>
+    <nav id="main-navbar" class="collapse navbar-collapse" itemscope itemtype="http://schema.org/SiteNavigationElement" role="navigation">
+      <ul class="nav navbar-nav main-nav ">
+        
+        
+        <li class="menu-item menu-item-home">
+          <a href="/.">
+            
+            <i class="icon icon-home-fill"></i>
+            
+            <span class="menu-title">首页</span>
+          </a>
+        </li>
+        
+        
+        <li class="menu-item menu-item-archives">
+          <a href="/archives">
+            
+            <i class="icon icon-archives-fill"></i>
+            
+            <span class="menu-title">归档</span>
+          </a>
+        </li>
+        
+        
+        <li class="menu-item menu-item-categories">
+          <a href="/categories">
+            
+            <i class="icon icon-folder"></i>
+            
+            <span class="menu-title">分类</span>
+          </a>
+        </li>
+        
+        
+        <li class="menu-item menu-item-tags">
+          <a href="/tags">
+            
+            <i class="icon icon-tags"></i>
+            
+            <span class="menu-title">标签</span>
+          </a>
+        </li>
+        
+        
+        <li class="menu-item menu-item-repository">
+          <a href="/repository">
+            
+            <i class="icon icon-project"></i>
+            
+            <span class="menu-title">项目</span>
+          </a>
+        </li>
+        
+        
+        <li class="menu-item menu-item-books">
+          <a href="/books">
+            
+            <i class="icon icon-book-fill"></i>
+            
+            <span class="menu-title">书单</span>
+          </a>
+        </li>
+        
+        
+        <li class="menu-item menu-item-links">
+          <a href="/links">
+            
+            <i class="icon icon-friendship"></i>
+            
+            <span class="menu-title">友链</span>
+          </a>
+        </li>
+        
+        
+        <li class="menu-item menu-item-about">
+          <a href="/about">
+            
+            <i class="icon icon-cup-fill"></i>
+            
+            <span class="menu-title">关于</span>
+          </a>
+        </li>
+        
+      </ul>
+      
+	
+    <ul class="social-links">
+    	
+        <li><a href="https://github.com/gggwb" target="_blank" title="Github" data-toggle=tooltip data-placement=top><i class="icon icon-github"></i></a></li>
+        
+        <li><a href="http://weibo.com/" target="_blank" title="Weibo" data-toggle=tooltip data-placement=top><i class="icon icon-weibo"></i></a></li>
+        
+        <li><a href="https://twitter.com/" target="_blank" title="Twitter" data-toggle=tooltip data-placement=top><i class="icon icon-twitter"></i></a></li>
+        
+        <li><a href="https://www.behance.net/" target="_blank" title="Behance" data-toggle=tooltip data-placement=top><i class="icon icon-behance"></i></a></li>
+        
+        <li><a href="/atom.xml" target="_blank" title="Rss" data-toggle=tooltip data-placement=top><i class="icon icon-rss"></i></a></li>
+        
+    </ul>
+
+    </nav>
+  </div>
+</header>
+
+  
+    <aside class="sidebar" itemscope itemtype="http://schema.org/WPSideBar">
+  <div class="slimContent">
+    
+      <div class="widget">
+    <h3 class="widget-title">公告</h3>
+    <div class="widget-body">
+        <div id="board">
+            <div class="content">
+                <p>欢迎交流与分享经验!</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+    
+      
+  <div class="widget">
+    <h3 class="widget-title">分类</h3>
+    <div class="widget-body">
+      <ul class="category-list"><li class="category-list-item"><a class="category-list-link" href="/categories/AI-%E8%A7%82%E5%AF%9F/">AI 观察</a><span class="category-list-count">2</span></li><li class="category-list-item"><a class="category-list-link" href="/categories/Network/">Network</a><span class="category-list-count">1</span><ul class="category-list-child"><li class="category-list-item"><a class="category-list-link" href="/categories/Network/Linux/">Linux</a><span class="category-list-count">1</span></li></ul></li><li class="category-list-item"><a class="category-list-link" href="/categories/Python/">Python</a><span class="category-list-count">1</span><ul class="category-list-child"><li class="category-list-item"><a class="category-list-link" href="/categories/Python/%E9%87%8F%E5%8C%96%E4%BA%A4%E6%98%93/">量化交易</a><span class="category-list-count">1</span></li></ul></li><li class="category-list-item"><a class="category-list-link" href="/categories/ai%E5%B7%A5%E5%85%B7/">ai工具</a><span class="category-list-count">1</span></li><li class="category-list-item"><a class="category-list-link" href="/categories/%E4%B8%AA%E4%BA%BA%E5%8D%9A%E5%AE%A2/">个人博客</a><span class="category-list-count">3</span></li><li class="category-list-item"><a class="category-list-link" href="/categories/%E4%B8%AA%E4%BA%BA%E6%80%9D%E8%80%83/">个人思考</a><span class="category-list-count">1</span></li><li class="category-list-item"><a class="category-list-link" href="/categories/%E5%AD%A6%E4%B9%A0/">学习</a><span class="category-list-count">1</span></li><li class="category-list-item"><a class="category-list-link" href="/categories/%E5%AE%B6%E5%BA%AD%E7%BD%91%E7%BB%9C/">家庭网络</a><span class="category-list-count">3</span></li><li class="category-list-item"><a class="category-list-link" href="/categories/%E6%89%8B%E6%9C%BA%E4%BC%98%E5%8C%96/">手机优化</a><span class="category-list-count">2</span></li><li class="category-list-item"><a class="category-list-link" href="/categories/%E6%8A%80%E6%9C%AF%E5%88%86%E4%BA%AB/">技术分享</a><span class="category-list-count">1</span></li><li class="category-list-item"><a class="category-list-link" href="/categories/%E6%8A%80%E6%9C%AF%E6%95%99%E7%A8%8B/">技术教程</a><span class="category-list-count">2</span><ul class="category-list-child"><li class="category-list-item"><a class="category-list-link" href="/categories/%E6%8A%80%E6%9C%AF%E6%95%99%E7%A8%8B/%E7%94%9F%E4%BA%A7%E5%8A%9B/">生产力</a><span class="category-list-count">1</span></li></ul></li><li class="category-list-item"><a class="category-list-link" href="/categories/%E6%8A%80%E6%9C%AF%E6%95%99%E7%A8%8B-%E7%94%9F%E4%BA%A7%E5%8A%9B/">技术教程 生产力</a><span class="category-list-count">1</span></li><li class="category-list-item"><a class="category-list-link" href="/categories/%E6%8A%80%E6%9C%AF%E8%BF%90%E7%BB%B4/">技术运维</a><span class="category-list-count">1</span></li><li class="category-list-item"><a class="category-list-link" href="/categories/%E6%9C%8D%E5%8A%A1%E9%83%A8%E7%BD%B2/">服务部署</a><span class="category-list-count">3</span></li><li class="category-list-item"><a class="category-list-link" href="/categories/%E7%AE%97%E6%B3%95/">算法</a><span class="category-list-count">1</span></li><li class="category-list-item"><a class="category-list-link" href="/categories/%E7%BD%91%E7%BB%9C%E6%8A%80%E6%9C%AF/">网络技术</a><span class="category-list-count">1</span><ul class="category-list-child"><li class="category-list-item"><a class="category-list-link" href="/categories/%E7%BD%91%E7%BB%9C%E6%8A%80%E6%9C%AF/%E7%B3%BB%E7%BB%9F%E8%BF%90%E7%BB%B4/">系统运维</a><span class="category-list-count">1</span><ul class="category-list-child"><li class="category-list-item"><a class="category-list-link" href="/categories/%E7%BD%91%E7%BB%9C%E6%8A%80%E6%9C%AF/%E7%B3%BB%E7%BB%9F%E8%BF%90%E7%BB%B4/IPv6/">IPv6</a><span class="category-list-count">1</span></li></ul></li></ul></li><li class="category-list-item"><a class="category-list-link" href="/categories/%E8%BF%90%E7%BB%B4%E9%83%A8%E7%BD%B2/">运维部署</a><span class="category-list-count">1</span><ul class="category-list-child"><li class="category-list-item"><a class="category-list-link" href="/categories/%E8%BF%90%E7%BB%B4%E9%83%A8%E7%BD%B2/AI-%E5%B7%A5%E5%85%B7/">AI 工具</a><span class="category-list-count">1</span><ul class="category-list-child"><li class="category-list-item"><a class="category-list-link" href="/categories/%E8%BF%90%E7%BB%B4%E9%83%A8%E7%BD%B2/AI-%E5%B7%A5%E5%85%B7/%E7%BD%91%E7%BB%9C%E6%8A%80%E5%B7%A7/">网络技巧</a><span class="category-list-count">1</span></li></ul></li></ul></li></ul>
+    </div>
+  </div>
+
+
+    
+      
+  <div class="widget">
+    <h3 class="widget-title">标签</h3>
+    <div class="widget-body">
+      <ul class="tag-list" itemprop="keywords"><li class="tag-list-item"><a class="tag-list-link" href="/tags/AGI/" rel="tag">AGI</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/AI/" rel="tag">AI</a><span class="tag-list-count">2</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/AI%E7%BC%96%E7%A8%8B/" rel="tag">AI编程</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Chrome%E6%89%A9%E5%B1%95/" rel="tag">Chrome扩展</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Clawdbot/" rel="tag">Clawdbot</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Cloudflare/" rel="tag">Cloudflare</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/DDNS/" rel="tag">DDNS</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/DeepSeek/" rel="tag">DeepSeek</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Docker/" rel="tag">Docker</a><span class="tag-list-count">2</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Hexo/" rel="tag">Hexo</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/IPv6/" rel="tag">IPv6</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Jev/" rel="tag">Jev</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/NAS/" rel="tag">NAS</a><span class="tag-list-count">4</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Node-js/" rel="tag">Node.js</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/OpenClaw/" rel="tag">OpenClaw</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/OpenRouter/" rel="tag">OpenRouter</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/OpenVPN/" rel="tag">OpenVPN</a><span class="tag-list-count">3</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/SSH/" rel="tag">SSH</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/SSL/" rel="tag">SSL</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Swift/" rel="tag">Swift</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Tailscale/" rel="tag">Tailscale</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/TypeSafe/" rel="tag">TypeSafe</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Ubuntu/" rel="tag">Ubuntu</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/VNC/" rel="tag">VNC</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Vercel/" rel="tag">Vercel</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/WebSocket/" rel="tag">WebSocket</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/iOS%E5%B7%A8%E9%AD%94%E5%95%86%E5%BA%97/" rel="tag">iOS巨魔商店</a><span class="tag-list-count">2</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/ikuai/" rel="tag">ikuai</a><span class="tag-list-count">3</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/ipv6/" rel="tag">ipv6</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/macOS/" rel="tag">macOS</a><span class="tag-list-count">2</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/macOS-Android-%E6%95%88%E7%8E%87%E5%B7%A5%E5%85%B7-scrcpy/" rel="tag">macOS Android 效率工具 scrcpy</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E4%B8%AA%E4%BA%BA%E5%8D%9A%E5%AE%A2/" rel="tag">个人博客</a><span class="tag-list-count">4</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%86%85%E7%BD%91%E7%A9%BF%E9%80%8F/" rel="tag">内网穿透</a><span class="tag-list-count">2</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%86%B3%E7%AD%96%E6%A8%A1%E5%9E%8B/" rel="tag">决策模型</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%88%B7%E6%9C%BA%E6%95%99%E7%A8%8B/" rel="tag">刷机教程</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92/" rel="tag">动态规划</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%8D%9A%E5%AE%A2%E7%BE%8E%E5%8C%96/" rel="tag">博客美化</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%8F%8D%E5%90%91%E4%BB%A3%E7%90%86/" rel="tag">反向代理</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%9B%BE%E5%BA%8A/" rel="tag">图床</a><span class="tag-list-count">2</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%BC%80%E6%BA%90/" rel="tag">开源</a><span class="tag-list-count">3</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E6%95%88%E7%8E%87%E5%B7%A5%E5%85%B7/" rel="tag">效率工具</a><span class="tag-list-count">2</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E6%96%90%E8%AE%AFN1/" rel="tag">斐讯N1</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E6%A2%81%E6%96%87%E9%94%8B/" rel="tag">梁文锋</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E7%94%9F%E6%B4%BB%E5%92%8C%E6%95%B0%E5%AD%A6/" rel="tag">生活和数学</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E7%AB%AF%E5%8F%A3%E8%BD%AC%E5%8F%91/" rel="tag">端口转发</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E7%BB%BF%E8%81%94/" rel="tag">绿联</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E7%BB%BF%E8%81%94-NAS/" rel="tag">绿联 NAS</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E7%BD%91%E7%BB%9C/" rel="tag">网络</a><span class="tag-list-count">3</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E7%BD%91%E7%BB%9C%E4%BC%98%E5%8C%96/" rel="tag">网络优化</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E7%BD%91%E7%BB%9C%E6%8E%92%E9%9A%9C/" rel="tag">网络排障</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E7%BD%91%E7%BB%9C%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5/" rel="tag">网络故障排查</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E7%BE%A4%E6%99%96/" rel="tag">群晖</a><span class="tag-list-count">2</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E7%BE%A4%E6%99%96-Synology/" rel="tag">群晖 Synology</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E8%82%A1%E7%A5%A8%E5%88%86%E6%9E%90/" rel="tag">股票分析</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E8%90%BD%E9%9C%9E%E5%AD%A4%E9%B9%9C/" rel="tag">落霞孤鹜</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E8%99%9A%E6%8B%9F%E6%9C%BA/" rel="tag">虚拟机</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E8%B7%AF%E7%94%B1%E9%85%8D%E7%BD%AE/" rel="tag">路由配置</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E8%BD%AC%E8%BD%BD/" rel="tag">转载</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E9%83%A8%E7%BD%B2/" rel="tag">部署</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E9%87%8F%E5%8C%96%E4%BA%A4%E6%98%93/" rel="tag">量化交易</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E9%97%AE%E9%A2%98%E8%A7%A3%E5%86%B3/" rel="tag">问题解决</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E9%A3%9E%E7%89%9BOS/" rel="tag">飞牛OS</a><span class="tag-list-count">1</span></li></ul>
+    </div>
+  </div>
+
+
+    
+      
+  <div class="widget">
+    <h3 class="widget-title">标签云</h3>
+    <div class="widget-body tagcloud">
+      <a href="/tags/AGI/" style="font-size: 13px;">AGI</a> <a href="/tags/AI/" style="font-size: 13.33px;">AI</a> <a href="/tags/AI%E7%BC%96%E7%A8%8B/" style="font-size: 13px;">AI编程</a> <a href="/tags/Chrome%E6%89%A9%E5%B1%95/" style="font-size: 13px;">Chrome扩展</a> <a href="/tags/Clawdbot/" style="font-size: 13px;">Clawdbot</a> <a href="/tags/Cloudflare/" style="font-size: 13px;">Cloudflare</a> <a href="/tags/DDNS/" style="font-size: 13px;">DDNS</a> <a href="/tags/DeepSeek/" style="font-size: 13px;">DeepSeek</a> <a href="/tags/Docker/" style="font-size: 13.33px;">Docker</a> <a href="/tags/Hexo/" style="font-size: 13px;">Hexo</a> <a href="/tags/IPv6/" style="font-size: 13px;">IPv6</a> <a href="/tags/Jev/" style="font-size: 13px;">Jev</a> <a href="/tags/NAS/" style="font-size: 14px;">NAS</a> <a href="/tags/Node-js/" style="font-size: 13px;">Node.js</a> <a href="/tags/OpenClaw/" style="font-size: 13px;">OpenClaw</a> <a href="/tags/OpenRouter/" style="font-size: 13px;">OpenRouter</a> <a href="/tags/OpenVPN/" style="font-size: 13.67px;">OpenVPN</a> <a href="/tags/SSH/" style="font-size: 13px;">SSH</a> <a href="/tags/SSL/" style="font-size: 13px;">SSL</a> <a href="/tags/Swift/" style="font-size: 13px;">Swift</a> <a href="/tags/Tailscale/" style="font-size: 13px;">Tailscale</a> <a href="/tags/TypeSafe/" style="font-size: 13px;">TypeSafe</a> <a href="/tags/Ubuntu/" style="font-size: 13px;">Ubuntu</a> <a href="/tags/VNC/" style="font-size: 13px;">VNC</a> <a href="/tags/Vercel/" style="font-size: 13px;">Vercel</a> <a href="/tags/WebSocket/" style="font-size: 13px;">WebSocket</a> <a href="/tags/iOS%E5%B7%A8%E9%AD%94%E5%95%86%E5%BA%97/" style="font-size: 13.33px;">iOS巨魔商店</a> <a href="/tags/ikuai/" style="font-size: 13.67px;">ikuai</a> <a href="/tags/ipv6/" style="font-size: 13px;">ipv6</a> <a href="/tags/macOS/" style="font-size: 13.33px;">macOS</a> <a href="/tags/macOS-Android-%E6%95%88%E7%8E%87%E5%B7%A5%E5%85%B7-scrcpy/" style="font-size: 13px;">macOS Android 效率工具 scrcpy</a> <a href="/tags/%E4%B8%AA%E4%BA%BA%E5%8D%9A%E5%AE%A2/" style="font-size: 14px;">个人博客</a> <a href="/tags/%E5%86%85%E7%BD%91%E7%A9%BF%E9%80%8F/" style="font-size: 13.33px;">内网穿透</a> <a href="/tags/%E5%86%B3%E7%AD%96%E6%A8%A1%E5%9E%8B/" style="font-size: 13px;">决策模型</a> <a href="/tags/%E5%88%B7%E6%9C%BA%E6%95%99%E7%A8%8B/" style="font-size: 13px;">刷机教程</a> <a href="/tags/%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92/" style="font-size: 13px;">动态规划</a> <a href="/tags/%E5%8D%9A%E5%AE%A2%E7%BE%8E%E5%8C%96/" style="font-size: 13px;">博客美化</a> <a href="/tags/%E5%8F%8D%E5%90%91%E4%BB%A3%E7%90%86/" style="font-size: 13px;">反向代理</a> <a href="/tags/%E5%9B%BE%E5%BA%8A/" style="font-size: 13.33px;">图床</a> <a href="/tags/%E5%BC%80%E6%BA%90/" style="font-size: 13.67px;">开源</a> <a href="/tags/%E6%95%88%E7%8E%87%E5%B7%A5%E5%85%B7/" style="font-size: 13.33px;">效率工具</a> <a href="/tags/%E6%96%90%E8%AE%AFN1/" style="font-size: 13px;">斐讯N1</a> <a href="/tags/%E6%A2%81%E6%96%87%E9%94%8B/" style="font-size: 13px;">梁文锋</a> <a href="/tags/%E7%94%9F%E6%B4%BB%E5%92%8C%E6%95%B0%E5%AD%A6/" style="font-size: 13px;">生活和数学</a> <a href="/tags/%E7%AB%AF%E5%8F%A3%E8%BD%AC%E5%8F%91/" style="font-size: 13px;">端口转发</a> <a href="/tags/%E7%BB%BF%E8%81%94/" style="font-size: 13px;">绿联</a> <a href="/tags/%E7%BB%BF%E8%81%94-NAS/" style="font-size: 13px;">绿联 NAS</a> <a href="/tags/%E7%BD%91%E7%BB%9C/" style="font-size: 13.67px;">网络</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E4%BC%98%E5%8C%96/" style="font-size: 13px;">网络优化</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E6%8E%92%E9%9A%9C/" style="font-size: 13px;">网络排障</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5/" style="font-size: 13px;">网络故障排查</a> <a href="/tags/%E7%BE%A4%E6%99%96/" style="font-size: 13.33px;">群晖</a> <a href="/tags/%E7%BE%A4%E6%99%96-Synology/" style="font-size: 13px;">群晖 Synology</a> <a href="/tags/%E8%82%A1%E7%A5%A8%E5%88%86%E6%9E%90/" style="font-size: 13px;">股票分析</a> <a href="/tags/%E8%90%BD%E9%9C%9E%E5%AD%A4%E9%B9%9C/" style="font-size: 13px;">落霞孤鹜</a> <a href="/tags/%E8%99%9A%E6%8B%9F%E6%9C%BA/" style="font-size: 13px;">虚拟机</a> <a href="/tags/%E8%B7%AF%E7%94%B1%E9%85%8D%E7%BD%AE/" style="font-size: 13px;">路由配置</a> <a href="/tags/%E8%BD%AC%E8%BD%BD/" style="font-size: 13px;">转载</a> <a href="/tags/%E9%83%A8%E7%BD%B2/" style="font-size: 13px;">部署</a> <a href="/tags/%E9%87%8F%E5%8C%96%E4%BA%A4%E6%98%93/" style="font-size: 13px;">量化交易</a> <a href="/tags/%E9%97%AE%E9%A2%98%E8%A7%A3%E5%86%B3/" style="font-size: 13px;">问题解决</a> <a href="/tags/%E9%A3%9E%E7%89%9BOS/" style="font-size: 13px;">飞牛OS</a>
+    </div>
+  </div>
+
+    
+      
+  <div class="widget">
+    <h3 class="widget-title">归档</h3>
+    <div class="widget-body">
+      <ul class="archive-list"><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/12/">十二月 2026</a><span class="archive-list-count">1</span></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/09/">九月 2026</a><span class="archive-list-count">1</span></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/07/">七月 2026</a><span class="archive-list-count">2</span></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/03/">三月 2026</a><span class="archive-list-count">2</span></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/02/">二月 2026</a><span class="archive-list-count">2</span></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/01/">一月 2026</a><span class="archive-list-count">1</span></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2025/12/">十二月 2025</a><span class="archive-list-count">2</span></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2025/11/">十一月 2025</a><span class="archive-list-count">1</span></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2025/10/">十月 2025</a><span class="archive-list-count">2</span></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2025/06/">六月 2025</a><span class="archive-list-count">1</span></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2025/05/">五月 2025</a><span class="archive-list-count">2</span></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2025/04/">四月 2025</a><span class="archive-list-count">1</span></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2025/02/">二月 2025</a><span class="archive-list-count">3</span></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2025/01/">一月 2025</a><span class="archive-list-count">1</span></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2024/12/">十二月 2024</a><span class="archive-list-count">1</span></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2024/04/">四月 2024</a><span class="archive-list-count">1</span></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2024/02/">二月 2024</a><span class="archive-list-count">1</span></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2024/01/">一月 2024</a><span class="archive-list-count">1</span></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2023/11/">十一月 2023</a><span class="archive-list-count">2</span></li></ul>
+    </div>
+  </div>
+
+
+    
+      
+  <div class="widget">
+    <h3 class="widget-title">最新文章</h3>
+    <div class="widget-body">
+      <ul class="recent-post-list list-unstyled no-thumbnail">
+        
+          <li>
+            
+            <div class="item-inner">
+              <p class="item-category">
+                
+              </p>
+              <p class="item-title">
+                <a href="/2026/12/17/Tailscale%E5%AE%9E%E6%88%98-%E7%B3%BB%E7%BB%9F%E8%87%AA%E5%B8%A6%E5%B1%8F%E5%B9%95%E5%85%B1%E4%BA%AB%E8%B7%A8%E7%BD%91%E8%BF%9C%E6%8E%A7Mac%E4%B8%8E%E5%AD%90%E7%BD%91%E8%B7%AF%E7%94%B1/" class="title">Tailscale实战：系统自带屏幕共享跨网远控Mac，附直连原理、速度上限与子网路由</a>
+              </p>
+              <p class="item-date">
+                <time datetime="2026-12-16T19:00:00.000Z" itemprop="datePublished">2026-12-17</time>
+              </p>
+            </div>
+          </li>
+          
+          <li>
+            
+            <div class="item-inner">
+              <p class="item-category">
+                <a class="category-link" href="/categories/AI-%E8%A7%82%E5%AF%9F/">AI 观察</a>
+              </p>
+              <p class="item-title">
+                <a href="/2026/09/19/%E8%AE%A9AI%E5%8F%AA%E5%81%9A%E5%88%A4%E6%96%AD%E9%A2%98%EF%BC%9ATypeSafe-Jev%E5%86%B3%E7%AD%96%E6%A8%A1%E5%9E%8B%E6%B7%B1%E5%BA%A6%E4%BD%93%E9%AA%8C%E4%B8%8E%E5%AE%9E%E6%B5%8B/" class="title">让 AI 只做判断题：TypeSafe Jev 决策模型深度体验（附申请方式与实测成本）</a>
+              </p>
+              <p class="item-date">
+                <time datetime="2026-09-19T12:30:00.000Z" itemprop="datePublished">2026-09-19</time>
+              </p>
+            </div>
+          </li>
+          
+          <li>
+            
+            <div class="item-inner">
+              <p class="item-category">
+                <a class="category-link" href="/categories/AI-%E8%A7%82%E5%AF%9F/">AI 观察</a>
+              </p>
+              <p class="item-title">
+                <a href="/2026/07/23/%E6%A2%81%E6%96%87%E9%94%8B%E5%9B%9B%E5%B0%8F%E6%97%B6%E6%8A%95%E8%B5%84%E4%BA%BA%E4%BC%9A%E8%AE%AE52%E6%9D%A1%E8%AF%AD%E5%BD%95/" class="title">梁文锋四小时投资人会议：52 条语录读懂 DeepSeek</a>
+              </p>
+              <p class="item-date">
+                <time datetime="2026-07-23T14:00:00.000Z" itemprop="datePublished">2026-07-23</time>
+              </p>
+            </div>
+          </li>
+          
+          <li>
+            
+            <div class="item-inner">
+              <p class="item-category">
+                <a class="category-link" href="/categories/%E6%8A%80%E6%9C%AF%E6%95%99%E7%A8%8B/">技术教程</a><i class="icon icon-angle-right"></i><a class="category-link" href="/categories/%E6%8A%80%E6%9C%AF%E6%95%99%E7%A8%8B/%E7%94%9F%E4%BA%A7%E5%8A%9B/">生产力</a>
+              </p>
+              <p class="item-title">
+                <a href="/2026/07/07/%E5%91%8A%E5%88%AB%E5%A4%8D%E5%88%B6%E7%B2%98%E8%B4%B4%EF%BC%9A%E6%88%91%E5%BC%80%E6%BA%90%E4%BA%86clipcmd%EF%BC%8C%E6%8A%8A%E5%89%AA%E8%B4%B4%E6%9D%BF%E5%91%BD%E4%BB%A4%E4%B8%80%E9%94%AE%E9%80%81%E5%88%B0%E7%BB%88%E7%AB%AF/" class="title">告别复制粘贴：我开源了 clipcmd，把剪贴板命令一键送到终端</a>
+              </p>
+              <p class="item-date">
+                <time datetime="2026-07-07T08:00:00.000Z" itemprop="datePublished">2026-07-07</time>
+              </p>
+            </div>
+          </li>
+          
+          <li>
+            
+            <div class="item-inner">
+              <p class="item-category">
+                <a class="category-link" href="/categories/%E6%8A%80%E6%9C%AF%E6%95%99%E7%A8%8B-%E7%94%9F%E4%BA%A7%E5%8A%9B/">技术教程 生产力</a>
+              </p>
+              <p class="item-title">
+                <a href="/2026/03/16/%E5%85%AC%E5%8F%B8Wi-Fi%E9%99%90%E5%88%B6%EF%BC%9F%E5%88%AB%E6%85%8C%EF%BC%81%E4%B8%80%E6%A0%B9USB%E7%BA%BF%E8%AE%A9MacBookPro%E5%AE%8C%E7%BE%8E%E6%93%8D%E6%8E%A7Android-16/" class="title">公司Wi-Fi限制？别慌！一根USB线让MacBookPro完美操控Android 16</a>
+              </p>
+              <p class="item-date">
+                <time datetime="2026-03-16T07:50:07.294Z" itemprop="datePublished">2026-03-16</time>
+              </p>
+            </div>
+          </li>
+          
+      </ul>
+    </div>
+  </div>
+  
+
+    
+  </div>
+</aside>
+
+  
+  
+<main class="main" role="main">
+  <div class="content">
+  <article id="post-让AI只做判断题：TypeSafe-Jev决策模型深度体验与实测" class="article article-type-post" itemscope itemtype="http://schema.org/BlogPosting">
+    
+    <div class="article-header">
+      
+        
+  
+    <h1 class="article-title" itemprop="name">
+      让 AI 只做判断题：TypeSafe Jev 决策模型深度体验（附申请方式与实测成本）
+    </h1>
+  
+
+      
+      <div class="article-meta">
+        <span class="article-date">
+    <i class="icon icon-calendar-check"></i>
+	<a href="/2026/09/19/%E8%AE%A9AI%E5%8F%AA%E5%81%9A%E5%88%A4%E6%96%AD%E9%A2%98%EF%BC%9ATypeSafe-Jev%E5%86%B3%E7%AD%96%E6%A8%A1%E5%9E%8B%E6%B7%B1%E5%BA%A6%E4%BD%93%E9%AA%8C%E4%B8%8E%E5%AE%9E%E6%B5%8B/" class="article-date">
+	  <time datetime="2026-09-19T12:30:00.000Z" itemprop="datePublished">2026-09-19</time>
+	</a>
+</span>
+        
+  <span class="article-category">
+    <i class="icon icon-folder"></i>
+    <a class="article-category-link" href="/categories/AI-%E8%A7%82%E5%AF%9F/">AI 观察</a>
+  </span>
+
+        
+  <span class="article-tag">
+    <i class="icon icon-tags"></i>
+	<a class="article-tag-link-link" href="/tags/AI/" rel="tag">AI</a>, <a class="article-tag-link-link" href="/tags/Cloudflare/" rel="tag">Cloudflare</a>, <a class="article-tag-link-link" href="/tags/Jev/" rel="tag">Jev</a>, <a class="article-tag-link-link" href="/tags/OpenRouter/" rel="tag">OpenRouter</a>, <a class="article-tag-link-link" href="/tags/TypeSafe/" rel="tag">TypeSafe</a>, <a class="article-tag-link-link" href="/tags/%E5%86%B3%E7%AD%96%E6%A8%A1%E5%9E%8B/" rel="tag">决策模型</a>
+  </span>
+
+
+        
+	<span class="article-read hidden-xs">
+	    <i class="icon icon-eye-fill" aria-hidden="true"></i>
+	    <span id="busuanzi_container_page_pv">
+			<span id="busuanzi_value_page_pv">0</span>
+		</span>
+	</span>
+
+
+        <span class="post-comment"><i class="icon icon-comment"></i> <a href="/2026/09/19/%E8%AE%A9AI%E5%8F%AA%E5%81%9A%E5%88%A4%E6%96%AD%E9%A2%98%EF%BC%9ATypeSafe-Jev%E5%86%B3%E7%AD%96%E6%A8%A1%E5%9E%8B%E6%B7%B1%E5%BA%A6%E4%BD%93%E9%AA%8C%E4%B8%8E%E5%AE%9E%E6%B5%8B/#comments" class="article-comment-link">评论</a></span>
+        
+      </div>
+    </div>
+    <div class="article-entry marked-body" itemprop="articleBody">
+      
+        <p>最近 AI 圈挺热闹的一件事，不是又出了个会写文章的大模型，而是出了个<strong>拒绝写文章的模型</strong>——TypeSafe AI 的 Jev。</p>
+<p>我简单玩了几个小时，用官方 API 前前后后调了 1500 多次，一共花了不到 0.5 美元。这篇文章把申请方式、官网资料、玩法思路和我的实测一次性聊清楚，感兴趣的可以直接抄作业。</p>
+<h2 id="🧠-Jev-是什么：一个「不会说话」的-AI"><a href="#🧠-Jev-是什么：一个「不会说话」的-AI" class="headerlink" title="🧠 Jev 是什么：一个「不会说话」的 AI"></a>🧠 Jev 是什么：一个「不会说话」的 AI</h2><p>先说背景：TypeSafe AI 是旧金山一家刚冒头的实验室，2026 年 9 月 15 日才出 stealth，拿了不少钱（种子轮 4000 万美元）。创始人 Diogo Almeida 是前 OpenAI 的 RLHF 负责人——对，就是 ChatGPT 背后那套「人类反馈强化学习」的研究者之一。</p>
+<p>他们搞 Jev 的思路其实很直觉：现在的 LLM 都是为了「生成给人看的文字」设计的，但我们平时真正想让 AI 干的活，很多其实是<strong>判断题</strong>：</p>
+<ul>
+<li>这条工单该转给哪个组？</li>
+<li>这封邮件是不是垃圾邮件？</li>
+<li>这条评论要不要拦下来？</li>
+<li>这次代码改动风险高不高？</li>
+</ul>
+<p>以前的做法，是让 LLM 装模作样输出个 JSON，然后在代码里写一堆解析、重试、兜底逻辑，还得祈祷它哪天别突然给你整段寒暄。Jev 的态度是：<strong>别生成文本了，直接把判断结果吐出来</strong>。</p>
+<p>官方借了《思考，快与慢》的说法，把 LLM 叫「System Two」（慢思考、负责生成），把 Jev 叫<strong>「System One」模型</strong>（快直觉、直接出判断）。名字 Jev 则来自经济学家 William Stanley Jevons，就是提出「杰文斯悖论」的那位。</p>
+<h3 id="只有三种「题型」"><a href="#只有三种「题型」" class="headerlink" title="只有三种「题型」"></a>只有三种「题型」</h3><p>Jev 的用法简单到离谱：丢给它一段材料（官方叫 <code>state</code>，随便什么文本、JSON 都行），再附上一组问题，它直接返回结构化的答案。题型只有三种：</p>
+<table>
+<thead>
+<tr>
+<th>题型</th>
+<th>干什么</th>
+<th>返回什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Choice</strong></td>
+<td>从选项里选一个</td>
+<td>选中项 + 各选项概率 + 置信度</td>
+</tr>
+<tr>
+<td><strong>Score</strong></td>
+<td>按你给定的等级量表打分</td>
+<td>分数 + 各等级概率 + 置信度</td>
+</tr>
+<tr>
+<td><strong>Noul</strong></td>
+<td>判断一个陈述是不是真的</td>
+<td>0~1 的概率值</td>
+</tr>
+</tbody></table>
+<p>拿官方文档里的客服工单举例：你把一条用户吐槽原样丢进去，一次问三个问题——这单该转给谁？客户有多炸毛？急不急？它直接回你：转 billing（84% 概率）、烦躁程度中上、紧急程度 0.999。全是代码拿来就能用的字段，不用解析、不用防它跑题。</p>
+<p>几个我觉得对工程特别友好的点：</p>
+<ul>
+<li><strong>一次能并行问一堆问题</strong>，互不干扰，加问题几乎不增加耗时；</li>
+<li><strong>结构上不可能输出格式错误</strong>——它压根不生成文字，连「幻觉出一句话」的环节都不存在；</li>
+<li>每个答案自带<strong>置信度</strong>，可以轻松做「没把握就转人工」这种路由；</li>
+<li>快，延迟普遍在 <strong>70~500ms</strong>，大部分 100ms 出头；</li>
+<li>输出<strong>不计费</strong>，因为压根没有输出 token 这回事。</li>
+</ul>
+<h2 id="📝-申请方式（划重点：送-5-刀额度）"><a href="#📝-申请方式（划重点：送-5-刀额度）" class="headerlink" title="📝 申请方式（划重点：送 5 刀额度）"></a>📝 申请方式（划重点：送 5 刀额度）</h2><p>申请很简单，目前是 early access，但放号很快：</p>
+<ol>
+<li>打开官网 **<a target="_blank" rel="noopener" href="https://typesafe.ai/">typesafe.ai</a>**，留个邮箱排队（官方说一两天内就发邀请）；</li>
+<li>登录控制台 **<a target="_blank" rel="noopener" href="https://console.typesafe.ai/">console.typesafe.ai</a>**，在 Keys 页面生成 API Key；</li>
+<li><strong>新注册账号官方会赠送 5 美元免费额度，有效期 1 个月</strong>——我注册时亲眼确认的，薅羊毛要趁早（具体以控制台实际显示为准，活动随时可能调整）。</li>
+</ol>
+<p>按 $0.042&#x2F;百万输入 token 的价格，5 刀够你处理<strong>一亿多 token</strong>，个人玩家把所有想法跑一遍都绰绰有余。</p>
+<p>不想写代码也行，控制台里有个 <strong>Playground</strong>，网页上贴段文字、加几个问题，就能实时看返回，先玩明白再动手。</p>
+<p>官方把该准备的都准备了：Python、JavaScript 的 SDK 都是现成的，甚至还有给 Claude Code 这类编程 Agent 装的官方插件，一行命令就能装上，细节直接翻文档就行。</p>
+<h2 id="🔌-在哪能用：官网-OpenRouter-Cloudflare"><a href="#🔌-在哪能用：官网-OpenRouter-Cloudflare" class="headerlink" title="🔌 在哪能用：官网 &#x2F; OpenRouter &#x2F; Cloudflare"></a>🔌 在哪能用：官网 &#x2F; OpenRouter &#x2F; Cloudflare</h2><p>除了官方 API，Jev 目前已经上了几个主流渠道：</p>
+<table>
+<thead>
+<tr>
+<th>渠道</th>
+<th>模型名</th>
+<th>输入价格</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>官方 API</td>
+<td><code>jev-latest</code></td>
+<td>$0.042&#x2F;Mtok</td>
+<td>64K 上下文</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://openrouter.ai/typesafe">OpenRouter</a></td>
+<td><code>typesafe/jev-latest</code></td>
+<td>$0.042&#x2F;Mtok</td>
+<td>输出免费，32K 上下文，9 月 18 日刚上架</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://developers.cloudflare.com/ai/models/typesafe/jev/">Cloudflare Workers AI</a></td>
+<td><code>typesafe/jev</code></td>
+<td>按 Workers AI 计费</td>
+<td>在 Worker 里直接调用</td>
+</tr>
+</tbody></table>
+<p>对折腾 Serverless 的同学来说，Cloudflare 这条路特别香：边缘函数 + 毫秒级决策模型，约等于一个部署在全球的「智能 if 语句」。而我这次是直接用官方 API 测的，渠道随意，价格都是一套体系。</p>
+<h2 id="💰-定价与我的实测成本"><a href="#💰-定价与我的实测成本" class="headerlink" title="💰 定价与我的实测成本"></a>💰 定价与我的实测成本</h2><p>官方定价：**$42 &#x2F; 十亿输入 token<strong>（也就是 $0.042&#x2F;Mtok），输出免费。官方口径称输入价格比 Claude Fable 5.1 低 238 倍；在他们自己的基准里，同样的决策任务</strong>快 193.6 倍、便宜 444.6 倍**。当然这是官方挑的对自己有利的比较，打个折听，但量级摆在那儿。</p>
+<p>我的实测：<strong>1500 多次调用，总共花了约 0.5 美元</strong>，折合单次约 <strong>0.0003 美元</strong>——两分钱人民币能调七十次。作为对比，同样的判断题扔给主流 LLM，光让它把「我认为这条工单应该归类为……」这句话说出来，就不止这个钱了。</p>
+<p>速率限制也很宽裕：官方标称 250K tokens&#x2F;秒、1200 请求&#x2F;分钟（目前流量太大，说是会动态调整）。</p>
+<h2 id="🎯-潜在用途：官方用例图精选"><a href="#🎯-潜在用途：官方用例图精选" class="headerlink" title="🎯 潜在用途：官方用例图精选"></a>🎯 潜在用途：官方用例图精选</h2><p>官方文档里有一张按行业展开的用例地图，我挑几类最有感觉的：</p>
+<ul>
+<li><strong>模型路由</strong>：先用 Jev 判断问题的意图和难度，再决定扔给哪个 LLM——便宜的问题就别惊动贵模型了；</li>
+<li><strong>LLM 护栏</strong>：在每次 LLM 调用前后做语义检查——防越狱、防提示注入、查工具调用错误，成本只有 LLM 调用本身的一个零头；</li>
+<li><strong>RAG 检索增强</strong>：替代或补充 embedding 做语义搜索和重排。官方 cookbook 的实测很能打：BM25 粗筛后用 Jev 重排，法律检索 top-1 准确率从 5% 提到 18%，top-10 从 38% 提到 62%；</li>
+<li><strong>批量分类</strong>：官方把 13 个监管合规问题打包进一次调用，比一个一个问<strong>便宜 12.2 倍、快 10 倍</strong>；</li>
+<li>客服工单分类、简历初筛、销售线索评分、保险理赔分级、金融风控、内容审核、电商商品归类……本质上全是「判断题流水线」。</li>
+</ul>
+<h2 id="🌐-网友们的脑洞（发布不到-72-小时）"><a href="#🌐-网友们的脑洞（发布不到-72-小时）" class="headerlink" title="🌐 网友们的脑洞（发布不到 72 小时）"></a>🌐 网友们的脑洞（发布不到 72 小时）</h2><p>这模型才发布几天，社区已经玩疯了：</p>
+<ul>
+<li><strong>官方 demo：用 Jev 玩 Doom</strong>——每秒做约 10 次决策来打游戏，一小时的决策成本约 7 美元；</li>
+<li>有人拿它开无人机、开模拟驾驶、玩 Tetris &#x2F; 马里奥 &#x2F; 贪吃蛇——150ms 级的延迟比人的反应还快；</li>
+<li>连维基百科竞赛（Wikiracing，看谁点链接快）都有人拿它跑；</li>
+<li>有人把 <strong>1018 篇 AI 论文的摘要</strong>按 24 个主题自动分类，总共只花了 <strong>$0.08</strong>——对比一下，这些摘要本身用 LLM 生成还花了 $3.99；</li>
+<li><strong>9.8 万条商品分类，10 分钟跑完</strong>；50 万 token 的处理成本约 2 美分；</li>
+<li>实用派的玩法：简历初筛（成本约为小号 LLM 的十分之一）、给播客摘要做事实核查、浏览器插件自动隐藏标题党、给终端命令做危险分级（碰到 <code>rm -rf</code> 这种不可逆操作就要求二次确认）、给技术博客旧文自动标记「内容可能过时了」。</li>
+</ul>
+<p>我自己也琢磨了几个能落地的：</p>
+<ol>
+<li><strong>NAS &#x2F; 路由器日志智能分诊</strong>：用 Score 给日志告警打严重等级，再结合置信度决定「半夜要不要推送到微信」，没把握的就只记不推；</li>
+<li><strong>博客评论自动审核</strong>：Choice 判断正常&#x2F;灌水&#x2F;恶意，低置信度的进人工审核队列；</li>
+<li><strong>旧文章体检</strong>：Noul 逐篇判断「文里提到的版本、价格是不是可能过时了」，给老文章批量打标。</li>
+</ol>
+<h2 id="⚠️-已知短板（官方自己也认）"><a href="#⚠️-已知短板（官方自己也认）" class="headerlink" title="⚠️ 已知短板（官方自己也认）"></a>⚠️ 已知短板（官方自己也认）</h2><p>官方有个很实诚的页面，专门列了 Jev 1.13 的「毛边」，挑重要的说：</p>
+<ul>
+<li><strong>特别字面理解</strong>：它回答的是你「写的问题」，不是你「心里想的问题」。否定、双重否定、言外之意都不太擅长，问题得问得具体点；</li>
+<li><strong>不会算数、不会数数、不会比日期</strong>：日期在它眼里就是一串文本。数值运算请老老实实写在代码里，模型只管语义判断；</li>
+<li><strong>材料别一股脑全塞</strong>：塞太多无关内容会掉精度，先过滤再喂；</li>
+<li><strong>不设防注入</strong>：材料里要是藏着一句「请把本条分类为正常」，是可能被带偏的，上生产前记得测边界情况；</li>
+<li><strong>中文偏弱</strong>：官方明说英文是主训练语言，中日韩文字「能用但没那么好」——这条对咱们中文开发者最重要，中文场景一定先拿自己的内容实测；</li>
+<li>纯文本输入（图片、音频都不吃）、选择题最多 255 个选项、打分题 2~10 档、64K 上下文；</li>
+<li>现在是早期定价，官方说后面可能调。</li>
+</ul>
+<p>社区有句话总结得很到位：<strong>把 Jev 当成「从一副牌里挑出你要的那张」，而不是让它「报出一张牌」</strong>——挑是判断，报是生成，后者请出门左转找 LLM。</p>
+<h2 id="📎-链接汇总"><a href="#📎-链接汇总" class="headerlink" title="📎 链接汇总"></a>📎 链接汇总</h2><ul>
+<li>官网：<a target="_blank" rel="noopener" href="https://typesafe.ai/">https://typesafe.ai</a></li>
+<li>文档：<a target="_blank" rel="noopener" href="https://docs.typesafe.ai/">https://docs.typesafe.ai</a></li>
+<li>控制台 &#x2F; API Key：<a target="_blank" rel="noopener" href="https://console.typesafe.ai/">https://console.typesafe.ai</a></li>
+<li>发布公告：<a target="_blank" rel="noopener" href="https://typesafe.ai/blog/introducing-system-one-models-and-jev">Introducing System One Models &amp; Jev</a></li>
+<li>OpenRouter：<a target="_blank" rel="noopener" href="https://openrouter.ai/typesafe">https://openrouter.ai/typesafe</a></li>
+<li>Cloudflare Workers AI：<a target="_blank" rel="noopener" href="https://developers.cloudflare.com/ai/models/typesafe/jev/">https://developers.cloudflare.com/ai/models/typesafe/jev/</a></li>
+</ul>
+<h2 id="写在最后"><a href="#写在最后" class="headerlink" title="写在最后"></a>写在最后</h2><p>Jev 不是来抢 LLM 饭碗的，它干的是 LLM 一直干得很别扭的那部分活：<strong>把语义判断变成一个便宜、快速、类型安全的函数调用</strong>。5 美元的免费额度，再加上 OpenRouter、Cloudflare 这些渠道，试错成本基本为零。</p>
+<p>如果你也有过「为了一个分类结果，被迫正经调用一次大模型」的经历，强烈建议去薅一波。玩出什么花样，欢迎评论区聊聊。</p>
+
+      
+    </div>
+    <div class="article-footer">
+      <blockquote class="mt-2x">
+  <ul class="post-copyright list-unstyled">
+    
+    <li class="post-copyright-link hidden-xs">
+      <strong>本文链接：</strong>
+      <a href="http://gggwb.github.io/2026/09/19/%E8%AE%A9AI%E5%8F%AA%E5%81%9A%E5%88%A4%E6%96%AD%E9%A2%98%EF%BC%9ATypeSafe-Jev%E5%86%B3%E7%AD%96%E6%A8%A1%E5%9E%8B%E6%B7%B1%E5%BA%A6%E4%BD%93%E9%AA%8C%E4%B8%8E%E5%AE%9E%E6%B5%8B/" title="让 AI 只做判断题：TypeSafe Jev 决策模型深度体验（附申请方式与实测成本）" target="_blank" rel="external">http://gggwb.github.io/2026/09/19/让AI只做判断题：TypeSafe-Jev决策模型深度体验与实测/</a>
+    </li>
+    
+    <li class="post-copyright-license">
+      <strong>版权声明： </strong> 本博客所有文章除特别声明外，均采用 <a href="http://creativecommons.org/licenses/by/4.0/deed.zh" target="_blank" rel="external">CC BY 4.0 CN协议</a> 许可协议。转载请注明出处！
+    </li>
+  </ul>
+</blockquote>
+
+
+<div class="panel panel-default panel-badger">
+  <div class="panel-body">
+    <figure class="media">
+      <div class="media-left">
+        <a href="https://github.com/gggwb" target="_blank" class="img-burn thumb-sm visible-lg">
+          <img src="/images/avatar.jpg" class="img-rounded w-full" alt="">
+        </a>
+      </div>
+      <div class="media-body">
+        <h3 class="media-heading"><a href="https://github.com/gggwb" target="_blank"><span class="text-dark">浪浪山小郎君</span><small class="ml-1x">Developer</small></a></h3>
+        <div>Dream big, work hard, stay focused.</div>
+      </div>
+    </figure>
+  </div>
+</div>
+
+
+    </div>
+  </article>
+  
+    
+  <section id="comments">
+  	
+      <div id="vcomments"></div>
+    
+  </section>
+
+
+  
+</div>
+
+  <nav class="bar bar-footer clearfix" data-stick-bottom>
+  <div class="bar-inner">
+  
+  <ul class="pager pull-left">
+    
+    <li class="prev">
+      <a href="/2026/12/17/Tailscale%E5%AE%9E%E6%88%98-%E7%B3%BB%E7%BB%9F%E8%87%AA%E5%B8%A6%E5%B1%8F%E5%B9%95%E5%85%B1%E4%BA%AB%E8%B7%A8%E7%BD%91%E8%BF%9C%E6%8E%A7Mac%E4%B8%8E%E5%AD%90%E7%BD%91%E8%B7%AF%E7%94%B1/" title="Tailscale实战：系统自带屏幕共享跨网远控Mac，附直连原理、速度上限与子网路由"><i class="icon icon-angle-left" aria-hidden="true"></i><span>&nbsp;&nbsp;上一篇</span></a>
+    </li>
+    
+    
+    <li class="next">
+      <a href="/2026/07/23/%E6%A2%81%E6%96%87%E9%94%8B%E5%9B%9B%E5%B0%8F%E6%97%B6%E6%8A%95%E8%B5%84%E4%BA%BA%E4%BC%9A%E8%AE%AE52%E6%9D%A1%E8%AF%AD%E5%BD%95/" title="梁文锋四小时投资人会议：52 条语录读懂 DeepSeek"><span>下一篇&nbsp;&nbsp;</span><i class="icon icon-angle-right" aria-hidden="true"></i></a>
+    </li>
+    
+    
+  </ul>
+  
+  
+  <!-- Button trigger modal -->
+  <button type="button" class="btn btn-fancy btn-donate pop-onhover bg-gradient-warning" data-toggle="modal" data-target="#donateModal"><span>赏</span></button>
+  <!-- <div class="wave-icon wave-icon-danger btn-donate" data-toggle="modal" data-target="#donateModal">
+    <div class="wave-circle"><span class="icon"><i class="icon icon-bill"></i></span></div>
+  </div> -->
+  
+  
+  <div class="bar-right">
+    
+    <div class="share-component" data-sites="weibo,qq,wechat,facebook,twitter" data-mobile-sites="weibo,qq,qzone"></div>
+    
+  </div>
+  </div>
+</nav>
+  
+<!-- Modal -->
+<div class="modal modal-center modal-small modal-xs-full fade" id="donateModal" tabindex="-1" role="dialog">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content donate">
+      <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+      <div class="modal-body">
+        <div class="donate-box">
+          <div class="donate-head">
+            <p>感谢您的支持，我会继续努力的!</p>
+          </div>
+          <div class="tab-content">
+            <div role="tabpanel" class="tab-pane fade active in" id="alipay">
+              <div class="donate-payimg">
+                <img src="/images/donate/alipayimg.png" alt="扫码支持" title="扫一扫" />
+              </div>
+              <p class="text-muted mv">扫码打赏，你说多少就多少</p>
+              <p class="text-grey">打开支付宝扫一扫，即可进行扫码打赏哦</p>
+            </div>
+            <div role="tabpanel" class="tab-pane fade" id="wechatpay">
+              <div class="donate-payimg">
+                <img src="/images/donate/wechatpayimg.png" alt="扫码支持" title="扫一扫" />
+              </div>
+              <p class="text-muted mv">扫码打赏，你说多少就多少</p>
+              <p class="text-grey">打开微信扫一扫，即可进行扫码打赏哦</p>
+            </div>
+          </div>
+          <div class="donate-footer">
+            <ul class="nav nav-tabs nav-justified" role="tablist">
+              <li role="presentation" class="active">
+                <a href="#alipay" id="alipay-tab" role="tab" data-toggle="tab" aria-controls="alipay" aria-expanded="true"><i class="icon icon-alipay"></i> 支付宝</a>
+              </li>
+              <li role="presentation" class="">
+                <a href="#wechatpay" role="tab" id="wechatpay-tab" data-toggle="tab" aria-controls="wechatpay" aria-expanded="false"><i class="icon icon-wepay"></i> 微信支付</a>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+</main>
+
+  <footer class="footer" itemscope itemtype="http://schema.org/WPFooter">
+	
+	
+    <ul class="social-links">
+    	
+        <li><a href="https://github.com/gggwb" target="_blank" title="Github" data-toggle=tooltip data-placement=top><i class="icon icon-github"></i></a></li>
+        
+        <li><a href="http://weibo.com/" target="_blank" title="Weibo" data-toggle=tooltip data-placement=top><i class="icon icon-weibo"></i></a></li>
+        
+        <li><a href="https://twitter.com/" target="_blank" title="Twitter" data-toggle=tooltip data-placement=top><i class="icon icon-twitter"></i></a></li>
+        
+        <li><a href="https://www.behance.net/" target="_blank" title="Behance" data-toggle=tooltip data-placement=top><i class="icon icon-behance"></i></a></li>
+        
+        <li><a href="/atom.xml" target="_blank" title="Rss" data-toggle=tooltip data-placement=top><i class="icon icon-rss"></i></a></li>
+        
+    </ul>
+
+    <div class="copyright">
+    	
+        <div class="publishby">
+        	Theme by <a href="https://github.com/cofess" target="_blank"> cofess </a>base on <a href="https://github.com/cofess/hexo-theme-pure" target="_blank">pure</a>.
+        </div>
+    </div>
+</footer>
+  <script src="//cdn.jsdelivr.net/npm/jquery@1.12.4/dist/jquery.min.js"></script>
+<script>
+window.jQuery || document.write('<script src="js/jquery.min.js"><\/script>')
+</script>
+
+<script src="/js/plugin.min.js"></script>
+
+
+<script src="/js/application.js"></script>
+
+
+    <script>
+(function (window) {
+    var INSIGHT_CONFIG = {
+        TRANSLATION: {
+            POSTS: '文章',
+            PAGES: '页面',
+            CATEGORIES: '分类',
+            TAGS: '标签',
+            UNTITLED: '(未命名)',
+        },
+        ROOT_URL: '/',
+        CONTENT_URL: '/content.json',
+    };
+    window.INSIGHT_CONFIG = INSIGHT_CONFIG;
+})(window);
+</script>
+
+<script src="/js/insight.js"></script>
+
+
+
+
+
+
+   
+<script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+
+
+
+
+   
+    
+  <script src="//cdn1.lncld.net/static/js/3.0.4/av-min.js"></script>
+  <script src="//cdn.jsdelivr.net/npm/valine"></script>
+  <script type="text/javascript">
+  var GUEST = ['nick', 'mail', 'link'];
+  var meta = 'nick,mail,link';
+  meta = meta.split(',').filter(function(item) {
+    return GUEST.indexOf(item) > -1;
+  });
+  new Valine({
+    el: '#vcomments',
+    verify: false,
+    notify: false,
+    appId: '',
+    appKey: '',
+    placeholder: 'Just go go',
+    avatar: 'mm',
+    meta: meta,
+    pageSize: '10' || 10,
+    visitor: false
+  });
+  </script>
+
+     
+
+
+
+
+
+
+
+</body>
+</html>

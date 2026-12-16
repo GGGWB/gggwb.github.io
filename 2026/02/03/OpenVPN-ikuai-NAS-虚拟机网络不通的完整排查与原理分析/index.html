@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang=zh>
+<head>
+  <meta charset="utf-8">
+  
+  <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, minimal-ui">
+  <meta name="renderer" content="webkit">
+  <meta http-equiv="Cache-Control" content="no-transform" />
+  <meta http-equiv="Cache-Control" content="no-siteapp" />
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="format-detection" content="telephone=no,email=no,adress=no">
+  <!-- Color theme for statusbar -->
+  <meta name="theme-color" content="#000000" />
+  <!-- 强制页面在当前窗口以独立页面显示,防止别人在框架里调用页面 -->
+  <meta http-equiv="window-target" content="_top" />
+  
+  
+  <title>OpenVPN + ikuai + NAS 虚拟机网络不通的完整排查与原理分析 | 欢迎来到浪浪山</title>
+  <meta name="description" content="一、问题背景我的使用场景如下：  公司电脑通过 OpenVPN 连接回家里的 ikuai 路由器 ikuai 局域网网段：192.168.78.0&#x2F;24 ikuai IP：192.168.78.1 家里有一台 绿联 NAS NAS 内运行 KVM 虚拟机 Ubuntu 虚拟机： 网卡：virtIO Bridge：vnet-bridge0 IP：192.168.78.19 默认网关：192.168.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="OpenVPN + ikuai + NAS 虚拟机网络不通的完整排查与原理分析">
+<meta property="og:url" content="http://gggwb.github.io/2026/02/03/OpenVPN-ikuai-NAS-%E8%99%9A%E6%8B%9F%E6%9C%BA%E7%BD%91%E7%BB%9C%E4%B8%8D%E9%80%9A%E7%9A%84%E5%AE%8C%E6%95%B4%E6%8E%92%E6%9F%A5%E4%B8%8E%E5%8E%9F%E7%90%86%E5%88%86%E6%9E%90/index.html">
+<meta property="og:site_name" content="Monster">
+<meta property="og:description" content="一、问题背景我的使用场景如下：  公司电脑通过 OpenVPN 连接回家里的 ikuai 路由器 ikuai 局域网网段：192.168.78.0&#x2F;24 ikuai IP：192.168.78.1 家里有一台 绿联 NAS NAS 内运行 KVM 虚拟机 Ubuntu 虚拟机： 网卡：virtIO Bridge：vnet-bridge0 IP：192.168.78.19 默认网关：192.168.">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-02-03T09:16:03.000Z">
+<meta property="article:modified_time" content="2026-02-03T09:21:41.884Z">
+<meta property="article:author" content="郭文彪">
+<meta property="article:tag" content="OpenVPN">
+<meta property="article:tag" content="ikuai">
+<meta property="article:tag" content="虚拟机">
+<meta property="article:tag" content="NAS">
+<meta property="article:tag" content="网络排障">
+<meta name="twitter:card" content="summary">
+  <!-- Canonical links -->
+  <link rel="canonical" href="http://gggwb.github.io/2026/02/03/OpenVPN-ikuai-NAS-%E8%99%9A%E6%8B%9F%E6%9C%BA%E7%BD%91%E7%BB%9C%E4%B8%8D%E9%80%9A%E7%9A%84%E5%AE%8C%E6%95%B4%E6%8E%92%E6%9F%A5%E4%B8%8E%E5%8E%9F%E7%90%86%E5%88%86%E6%9E%90/index.html">
+  
+    <link rel="alternate" href="/atom.xml" title="Monster" type="application/atom+xml">
+  
+  
+    <link rel="icon" href="/favicon.png" type="image/x-icon">
+  
+  
+<link rel="stylesheet" href="/css/style.css">
+
+  
+  
+  
+  
+<meta name="generator" content="Hexo 7.0.0"></head>
+
+
+<body class="main-center theme-purple" itemscope itemtype="http://schema.org/WebPage">
+  <header class="header" itemscope itemtype="http://schema.org/WPHeader">
+  <div class="slimContent">
+    <div class="navbar-header">
+      
+      
+      <div class="profile-block text-center">
+        <a id="avatar" href="https://github.com/gggwb" target="_blank">
+          <img class="img-circle img-rotate" src="/images/avatar.jpg" width="200" height="200">
+        </a>
+        <h2 id="name" class="hidden-xs hidden-sm">浪浪山小郎君</h2>
+        <h3 id="title" class="hidden-xs hidden-sm hidden-md">Developer</h3>
+        <small id="location" class="text-muted hidden-xs hidden-sm"><i class="icon icon-map-marker"></i> Beijing, China</small>
+      </div>
+      
+      <div class="search" id="search-form-wrap">
+
+    <form class="search-form sidebar-form">
+        <div class="input-group">
+            <input type="text" class="search-form-input form-control" placeholder="搜索" />
+            <span class="input-group-btn">
+                <button type="submit" class="search-form-submit btn btn-flat" onclick="return false;"><i class="icon icon-search"></i></button>
+            </span>
+        </div>
+    </form>
+    <div class="ins-search">
+  <div class="ins-search-mask"></div>
+  <div class="ins-search-container">
+    <div class="ins-input-wrapper">
+      <input type="text" class="ins-search-input" placeholder="想要查找什么..." x-webkit-speech />
+      <button type="button" class="close ins-close ins-selectable" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button>
+    </div>
+    <div class="ins-section-wrapper">
+      <div class="ins-section-container"></div>
+    </div>
+  </div>
+</div>
+
+
+</div>
+      <button class="navbar-toggle collapsed" type="button" data-toggle="collapse" data-target="#main-navbar" aria-controls="main-navbar" aria-expanded="false">
+        <span class="sr-only">Toggle navigation</span>
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+      </button>
+    </div>
+    <nav id="main-navbar" class="collapse navbar-collapse" itemscope itemtype="http://schema.org/SiteNavigationElement" role="navigation">
+      <ul class="nav navbar-nav main-nav ">
+        
+        
+        <li class="menu-item menu-item-home">
+          <a href="/.">
+            
+            <i class="icon icon-home-fill"></i>
+            
+            <span class="menu-title">首页</span>
+          </a>
+        </li>
+        
+        
+        <li class="menu-item menu-item-archives">
+          <a href="/archives">
+            
+            <i class="icon icon-archives-fill"></i>
+            
+            <span class="menu-title">归档</span>
+          </a>
+        </li>
+        
+        
+        <li class="menu-item menu-item-categories">
+          <a href="/categories">
+            
+            <i class="icon icon-folder"></i>
+            
+            <span class="menu-title">分类</span>
+          </a>
+        </li>
+        
+        
+        <li class="menu-item menu-item-tags">
+          <a href="/tags">
+            
+            <i class="icon icon-tags"></i>
+            
+            <span class="menu-title">标签</span>
+          </a>
+        </li>
+        
+        
+        <li class="menu-item menu-item-repository">
+          <a href="/repository">
+            
+            <i class="icon icon-project"></i>
+            
+            <span class="menu-title">项目</span>
+          </a>
+        </li>
+        
+        
+        <li class="menu-item menu-item-books">
+          <a href="/books">
+            
+            <i class="icon icon-book-fill"></i>
+            
+            <span class="menu-title">书单</span>
+          </a>
+        </li>
+        
+        
+        <li class="menu-item menu-item-links">
+          <a href="/links">
+            
+            <i class="icon icon-friendship"></i>
+            
+            <span class="menu-title">友链</span>
+          </a>
+        </li>
+        
+        
+        <li class="menu-item menu-item-about">
+          <a href="/about">
+            
+            <i class="icon icon-cup-fill"></i>
+            
+            <span class="menu-title">关于</span>
+          </a>
+        </li>
+        
+      </ul>
+      
+	
+    <ul class="social-links">
+    	
+        <li><a href="https://github.com/gggwb" target="_blank" title="Github" data-toggle=tooltip data-placement=top><i class="icon icon-github"></i></a></li>
+        
+        <li><a href="http://weibo.com/" target="_blank" title="Weibo" data-toggle=tooltip data-placement=top><i class="icon icon-weibo"></i></a></li>
+        
+        <li><a href="https://twitter.com/" target="_blank" title="Twitter" data-toggle=tooltip data-placement=top><i class="icon icon-twitter"></i></a></li>
+        
+        <li><a href="https://www.behance.net/" target="_blank" title="Behance" data-toggle=tooltip data-placement=top><i class="icon icon-behance"></i></a></li>
+        
+        <li><a href="/atom.xml" target="_blank" title="Rss" data-toggle=tooltip data-placement=top><i class="icon icon-rss"></i></a></li>
+        
+    </ul>
+
+    </nav>
+  </div>
+</header>
+
+  
+    <aside class="sidebar" itemscope itemtype="http://schema.org/WPSideBar">
+  <div class="slimContent">
+    
+      <div class="widget">
+    <h3 class="widget-title">公告</h3>
+    <div class="widget-body">
+        <div id="board">
+            <div class="content">
+                <p>欢迎交流与分享经验!</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+    
+      
+  <div class="widget">
+    <h3 class="widget-title">分类</h3>
+    <div class="widget-body">
+      <ul class="category-list"><li class="category-list-item"><a class="category-list-link" href="/categories/AI-%E8%A7%82%E5%AF%9F/">AI 观察</a><span class="category-list-count">2</span></li><li class="category-list-item"><a class="category-list-link" href="/categories/Network/">Network</a><span class="category-list-count">1</span><ul class="category-list-child"><li class="category-list-item"><a class="category-list-link" href="/categories/Network/Linux/">Linux</a><span class="category-list-count">1</span></li></ul></li><li class="category-list-item"><a class="category-list-link" href="/categories/Python/">Python</a><span class="category-list-count">1</span><ul class="category-list-child"><li class="category-list-item"><a class="category-list-link" href="/categories/Python/%E9%87%8F%E5%8C%96%E4%BA%A4%E6%98%93/">量化交易</a><span class="category-list-count">1</span></li></ul></li><li class="category-list-item"><a class="category-list-link" href="/categories/ai%E5%B7%A5%E5%85%B7/">ai工具</a><span class="category-list-count">1</span></li><li class="category-list-item"><a class="category-list-link" href="/categories/%E4%B8%AA%E4%BA%BA%E5%8D%9A%E5%AE%A2/">个人博客</a><span class="category-list-count">3</span></li><li class="category-list-item"><a class="category-list-link" href="/categories/%E4%B8%AA%E4%BA%BA%E6%80%9D%E8%80%83/">个人思考</a><span class="category-list-count">1</span></li><li class="category-list-item"><a class="category-list-link" href="/categories/%E5%AD%A6%E4%B9%A0/">学习</a><span class="category-list-count">1</span></li><li class="category-list-item"><a class="category-list-link" href="/categories/%E5%AE%B6%E5%BA%AD%E7%BD%91%E7%BB%9C/">家庭网络</a><span class="category-list-count">3</span></li><li class="category-list-item"><a class="category-list-link" href="/categories/%E6%89%8B%E6%9C%BA%E4%BC%98%E5%8C%96/">手机优化</a><span class="category-list-count">2</span></li><li class="category-list-item"><a class="category-list-link" href="/categories/%E6%8A%80%E6%9C%AF%E5%88%86%E4%BA%AB/">技术分享</a><span class="category-list-count">1</span></li><li class="category-list-item"><a class="category-list-link" href="/categories/%E6%8A%80%E6%9C%AF%E6%95%99%E7%A8%8B/">技术教程</a><span class="category-list-count">2</span><ul class="category-list-child"><li class="category-list-item"><a class="category-list-link" href="/categories/%E6%8A%80%E6%9C%AF%E6%95%99%E7%A8%8B/%E7%94%9F%E4%BA%A7%E5%8A%9B/">生产力</a><span class="category-list-count">1</span></li></ul></li><li class="category-list-item"><a class="category-list-link" href="/categories/%E6%8A%80%E6%9C%AF%E6%95%99%E7%A8%8B-%E7%94%9F%E4%BA%A7%E5%8A%9B/">技术教程 生产力</a><span class="category-list-count">1</span></li><li class="category-list-item"><a class="category-list-link" href="/categories/%E6%8A%80%E6%9C%AF%E8%BF%90%E7%BB%B4/">技术运维</a><span class="category-list-count">1</span></li><li class="category-list-item"><a class="category-list-link" href="/categories/%E6%9C%8D%E5%8A%A1%E9%83%A8%E7%BD%B2/">服务部署</a><span class="category-list-count">3</span></li><li class="category-list-item"><a class="category-list-link" href="/categories/%E7%AE%97%E6%B3%95/">算法</a><span class="category-list-count">1</span></li><li class="category-list-item"><a class="category-list-link" href="/categories/%E7%BD%91%E7%BB%9C%E6%8A%80%E6%9C%AF/">网络技术</a><span class="category-list-count">1</span><ul class="category-list-child"><li class="category-list-item"><a class="category-list-link" href="/categories/%E7%BD%91%E7%BB%9C%E6%8A%80%E6%9C%AF/%E7%B3%BB%E7%BB%9F%E8%BF%90%E7%BB%B4/">系统运维</a><span class="category-list-count">1</span><ul class="category-list-child"><li class="category-list-item"><a class="category-list-link" href="/categories/%E7%BD%91%E7%BB%9C%E6%8A%80%E6%9C%AF/%E7%B3%BB%E7%BB%9F%E8%BF%90%E7%BB%B4/IPv6/">IPv6</a><span class="category-list-count">1</span></li></ul></li></ul></li><li class="category-list-item"><a class="category-list-link" href="/categories/%E8%BF%90%E7%BB%B4%E9%83%A8%E7%BD%B2/">运维部署</a><span class="category-list-count">1</span><ul class="category-list-child"><li class="category-list-item"><a class="category-list-link" href="/categories/%E8%BF%90%E7%BB%B4%E9%83%A8%E7%BD%B2/AI-%E5%B7%A5%E5%85%B7/">AI 工具</a><span class="category-list-count">1</span><ul class="category-list-child"><li class="category-list-item"><a class="category-list-link" href="/categories/%E8%BF%90%E7%BB%B4%E9%83%A8%E7%BD%B2/AI-%E5%B7%A5%E5%85%B7/%E7%BD%91%E7%BB%9C%E6%8A%80%E5%B7%A7/">网络技巧</a><span class="category-list-count">1</span></li></ul></li></ul></li></ul>
+    </div>
+  </div>
+
+
+    
+      
+  <div class="widget">
+    <h3 class="widget-title">标签</h3>
+    <div class="widget-body">
+      <ul class="tag-list" itemprop="keywords"><li class="tag-list-item"><a class="tag-list-link" href="/tags/AGI/" rel="tag">AGI</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/AI/" rel="tag">AI</a><span class="tag-list-count">2</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/AI%E7%BC%96%E7%A8%8B/" rel="tag">AI编程</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Chrome%E6%89%A9%E5%B1%95/" rel="tag">Chrome扩展</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Clawdbot/" rel="tag">Clawdbot</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Cloudflare/" rel="tag">Cloudflare</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/DDNS/" rel="tag">DDNS</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/DeepSeek/" rel="tag">DeepSeek</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Docker/" rel="tag">Docker</a><span class="tag-list-count">2</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Hexo/" rel="tag">Hexo</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/IPv6/" rel="tag">IPv6</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Jev/" rel="tag">Jev</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/NAS/" rel="tag">NAS</a><span class="tag-list-count">4</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Node-js/" rel="tag">Node.js</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/OpenClaw/" rel="tag">OpenClaw</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/OpenRouter/" rel="tag">OpenRouter</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/OpenVPN/" rel="tag">OpenVPN</a><span class="tag-list-count">3</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/SSH/" rel="tag">SSH</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/SSL/" rel="tag">SSL</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Swift/" rel="tag">Swift</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Tailscale/" rel="tag">Tailscale</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/TypeSafe/" rel="tag">TypeSafe</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Ubuntu/" rel="tag">Ubuntu</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/VNC/" rel="tag">VNC</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Vercel/" rel="tag">Vercel</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/WebSocket/" rel="tag">WebSocket</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/iOS%E5%B7%A8%E9%AD%94%E5%95%86%E5%BA%97/" rel="tag">iOS巨魔商店</a><span class="tag-list-count">2</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/ikuai/" rel="tag">ikuai</a><span class="tag-list-count">3</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/ipv6/" rel="tag">ipv6</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/macOS/" rel="tag">macOS</a><span class="tag-list-count">2</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/macOS-Android-%E6%95%88%E7%8E%87%E5%B7%A5%E5%85%B7-scrcpy/" rel="tag">macOS Android 效率工具 scrcpy</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E4%B8%AA%E4%BA%BA%E5%8D%9A%E5%AE%A2/" rel="tag">个人博客</a><span class="tag-list-count">4</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%86%85%E7%BD%91%E7%A9%BF%E9%80%8F/" rel="tag">内网穿透</a><span class="tag-list-count">2</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%86%B3%E7%AD%96%E6%A8%A1%E5%9E%8B/" rel="tag">决策模型</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%88%B7%E6%9C%BA%E6%95%99%E7%A8%8B/" rel="tag">刷机教程</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92/" rel="tag">动态规划</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%8D%9A%E5%AE%A2%E7%BE%8E%E5%8C%96/" rel="tag">博客美化</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%8F%8D%E5%90%91%E4%BB%A3%E7%90%86/" rel="tag">反向代理</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%9B%BE%E5%BA%8A/" rel="tag">图床</a><span class="tag-list-count">2</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%BC%80%E6%BA%90/" rel="tag">开源</a><span class="tag-list-count">3</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E6%95%88%E7%8E%87%E5%B7%A5%E5%85%B7/" rel="tag">效率工具</a><span class="tag-list-count">2</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E6%96%90%E8%AE%AFN1/" rel="tag">斐讯N1</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E6%A2%81%E6%96%87%E9%94%8B/" rel="tag">梁文锋</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E7%94%9F%E6%B4%BB%E5%92%8C%E6%95%B0%E5%AD%A6/" rel="tag">生活和数学</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E7%AB%AF%E5%8F%A3%E8%BD%AC%E5%8F%91/" rel="tag">端口转发</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E7%BB%BF%E8%81%94/" rel="tag">绿联</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E7%BB%BF%E8%81%94-NAS/" rel="tag">绿联 NAS</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E7%BD%91%E7%BB%9C/" rel="tag">网络</a><span class="tag-list-count">3</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E7%BD%91%E7%BB%9C%E4%BC%98%E5%8C%96/" rel="tag">网络优化</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E7%BD%91%E7%BB%9C%E6%8E%92%E9%9A%9C/" rel="tag">网络排障</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E7%BD%91%E7%BB%9C%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5/" rel="tag">网络故障排查</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E7%BE%A4%E6%99%96/" rel="tag">群晖</a><span class="tag-list-count">2</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E7%BE%A4%E6%99%96-Synology/" rel="tag">群晖 Synology</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E8%82%A1%E7%A5%A8%E5%88%86%E6%9E%90/" rel="tag">股票分析</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E8%90%BD%E9%9C%9E%E5%AD%A4%E9%B9%9C/" rel="tag">落霞孤鹜</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E8%99%9A%E6%8B%9F%E6%9C%BA/" rel="tag">虚拟机</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E8%B7%AF%E7%94%B1%E9%85%8D%E7%BD%AE/" rel="tag">路由配置</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E8%BD%AC%E8%BD%BD/" rel="tag">转载</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E9%83%A8%E7%BD%B2/" rel="tag">部署</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E9%87%8F%E5%8C%96%E4%BA%A4%E6%98%93/" rel="tag">量化交易</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E9%97%AE%E9%A2%98%E8%A7%A3%E5%86%B3/" rel="tag">问题解决</a><span class="tag-list-count">1</span></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E9%A3%9E%E7%89%9BOS/" rel="tag">飞牛OS</a><span class="tag-list-count">1</span></li></ul>
+    </div>
+  </div>
+
+
+    
+      
+  <div class="widget">
+    <h3 class="widget-title">标签云</h3>
+    <div class="widget-body tagcloud">
+      <a href="/tags/AGI/" style="font-size: 13px;">AGI</a> <a href="/tags/AI/" style="font-size: 13.33px;">AI</a> <a href="/tags/AI%E7%BC%96%E7%A8%8B/" style="font-size: 13px;">AI编程</a> <a href="/tags/Chrome%E6%89%A9%E5%B1%95/" style="font-size: 13px;">Chrome扩展</a> <a href="/tags/Clawdbot/" style="font-size: 13px;">Clawdbot</a> <a href="/tags/Cloudflare/" style="font-size: 13px;">Cloudflare</a> <a href="/tags/DDNS/" style="font-size: 13px;">DDNS</a> <a href="/tags/DeepSeek/" style="font-size: 13px;">DeepSeek</a> <a href="/tags/Docker/" style="font-size: 13.33px;">Docker</a> <a href="/tags/Hexo/" style="font-size: 13px;">Hexo</a> <a href="/tags/IPv6/" style="font-size: 13px;">IPv6</a> <a href="/tags/Jev/" style="font-size: 13px;">Jev</a> <a href="/tags/NAS/" style="font-size: 14px;">NAS</a> <a href="/tags/Node-js/" style="font-size: 13px;">Node.js</a> <a href="/tags/OpenClaw/" style="font-size: 13px;">OpenClaw</a> <a href="/tags/OpenRouter/" style="font-size: 13px;">OpenRouter</a> <a href="/tags/OpenVPN/" style="font-size: 13.67px;">OpenVPN</a> <a href="/tags/SSH/" style="font-size: 13px;">SSH</a> <a href="/tags/SSL/" style="font-size: 13px;">SSL</a> <a href="/tags/Swift/" style="font-size: 13px;">Swift</a> <a href="/tags/Tailscale/" style="font-size: 13px;">Tailscale</a> <a href="/tags/TypeSafe/" style="font-size: 13px;">TypeSafe</a> <a href="/tags/Ubuntu/" style="font-size: 13px;">Ubuntu</a> <a href="/tags/VNC/" style="font-size: 13px;">VNC</a> <a href="/tags/Vercel/" style="font-size: 13px;">Vercel</a> <a href="/tags/WebSocket/" style="font-size: 13px;">WebSocket</a> <a href="/tags/iOS%E5%B7%A8%E9%AD%94%E5%95%86%E5%BA%97/" style="font-size: 13.33px;">iOS巨魔商店</a> <a href="/tags/ikuai/" style="font-size: 13.67px;">ikuai</a> <a href="/tags/ipv6/" style="font-size: 13px;">ipv6</a> <a href="/tags/macOS/" style="font-size: 13.33px;">macOS</a> <a href="/tags/macOS-Android-%E6%95%88%E7%8E%87%E5%B7%A5%E5%85%B7-scrcpy/" style="font-size: 13px;">macOS Android 效率工具 scrcpy</a> <a href="/tags/%E4%B8%AA%E4%BA%BA%E5%8D%9A%E5%AE%A2/" style="font-size: 14px;">个人博客</a> <a href="/tags/%E5%86%85%E7%BD%91%E7%A9%BF%E9%80%8F/" style="font-size: 13.33px;">内网穿透</a> <a href="/tags/%E5%86%B3%E7%AD%96%E6%A8%A1%E5%9E%8B/" style="font-size: 13px;">决策模型</a> <a href="/tags/%E5%88%B7%E6%9C%BA%E6%95%99%E7%A8%8B/" style="font-size: 13px;">刷机教程</a> <a href="/tags/%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92/" style="font-size: 13px;">动态规划</a> <a href="/tags/%E5%8D%9A%E5%AE%A2%E7%BE%8E%E5%8C%96/" style="font-size: 13px;">博客美化</a> <a href="/tags/%E5%8F%8D%E5%90%91%E4%BB%A3%E7%90%86/" style="font-size: 13px;">反向代理</a> <a href="/tags/%E5%9B%BE%E5%BA%8A/" style="font-size: 13.33px;">图床</a> <a href="/tags/%E5%BC%80%E6%BA%90/" style="font-size: 13.67px;">开源</a> <a href="/tags/%E6%95%88%E7%8E%87%E5%B7%A5%E5%85%B7/" style="font-size: 13.33px;">效率工具</a> <a href="/tags/%E6%96%90%E8%AE%AFN1/" style="font-size: 13px;">斐讯N1</a> <a href="/tags/%E6%A2%81%E6%96%87%E9%94%8B/" style="font-size: 13px;">梁文锋</a> <a href="/tags/%E7%94%9F%E6%B4%BB%E5%92%8C%E6%95%B0%E5%AD%A6/" style="font-size: 13px;">生活和数学</a> <a href="/tags/%E7%AB%AF%E5%8F%A3%E8%BD%AC%E5%8F%91/" style="font-size: 13px;">端口转发</a> <a href="/tags/%E7%BB%BF%E8%81%94/" style="font-size: 13px;">绿联</a> <a href="/tags/%E7%BB%BF%E8%81%94-NAS/" style="font-size: 13px;">绿联 NAS</a> <a href="/tags/%E7%BD%91%E7%BB%9C/" style="font-size: 13.67px;">网络</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E4%BC%98%E5%8C%96/" style="font-size: 13px;">网络优化</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E6%8E%92%E9%9A%9C/" style="font-size: 13px;">网络排障</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5/" style="font-size: 13px;">网络故障排查</a> <a href="/tags/%E7%BE%A4%E6%99%96/" style="font-size: 13.33px;">群晖</a> <a href="/tags/%E7%BE%A4%E6%99%96-Synology/" style="font-size: 13px;">群晖 Synology</a> <a href="/tags/%E8%82%A1%E7%A5%A8%E5%88%86%E6%9E%90/" style="font-size: 13px;">股票分析</a> <a href="/tags/%E8%90%BD%E9%9C%9E%E5%AD%A4%E9%B9%9C/" style="font-size: 13px;">落霞孤鹜</a> <a href="/tags/%E8%99%9A%E6%8B%9F%E6%9C%BA/" style="font-size: 13px;">虚拟机</a> <a href="/tags/%E8%B7%AF%E7%94%B1%E9%85%8D%E7%BD%AE/" style="font-size: 13px;">路由配置</a> <a href="/tags/%E8%BD%AC%E8%BD%BD/" style="font-size: 13px;">转载</a> <a href="/tags/%E9%83%A8%E7%BD%B2/" style="font-size: 13px;">部署</a> <a href="/tags/%E9%87%8F%E5%8C%96%E4%BA%A4%E6%98%93/" style="font-size: 13px;">量化交易</a> <a href="/tags/%E9%97%AE%E9%A2%98%E8%A7%A3%E5%86%B3/" style="font-size: 13px;">问题解决</a> <a href="/tags/%E9%A3%9E%E7%89%9BOS/" style="font-size: 13px;">飞牛OS</a>
+    </div>
+  </div>
+
+    
+      
+  <div class="widget">
+    <h3 class="widget-title">归档</h3>
+    <div class="widget-body">
+      <ul class="archive-list"><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/12/">十二月 2026</a><span class="archive-list-count">1</span></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/09/">九月 2026</a><span class="archive-list-count">1</span></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/07/">七月 2026</a><span class="archive-list-count">2</span></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/03/">三月 2026</a><span class="archive-list-count">2</span></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/02/">二月 2026</a><span class="archive-list-count">2</span></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/01/">一月 2026</a><span class="archive-list-count">1</span></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2025/12/">十二月 2025</a><span class="archive-list-count">2</span></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2025/11/">十一月 2025</a><span class="archive-list-count">1</span></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2025/10/">十月 2025</a><span class="archive-list-count">2</span></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2025/06/">六月 2025</a><span class="archive-list-count">1</span></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2025/05/">五月 2025</a><span class="archive-list-count">2</span></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2025/04/">四月 2025</a><span class="archive-list-count">1</span></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2025/02/">二月 2025</a><span class="archive-list-count">3</span></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2025/01/">一月 2025</a><span class="archive-list-count">1</span></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2024/12/">十二月 2024</a><span class="archive-list-count">1</span></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2024/04/">四月 2024</a><span class="archive-list-count">1</span></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2024/02/">二月 2024</a><span class="archive-list-count">1</span></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2024/01/">一月 2024</a><span class="archive-list-count">1</span></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2023/11/">十一月 2023</a><span class="archive-list-count">2</span></li></ul>
+    </div>
+  </div>
+
+
+    
+      
+  <div class="widget">
+    <h3 class="widget-title">最新文章</h3>
+    <div class="widget-body">
+      <ul class="recent-post-list list-unstyled no-thumbnail">
+        
+          <li>
+            
+            <div class="item-inner">
+              <p class="item-category">
+                
+              </p>
+              <p class="item-title">
+                <a href="/2026/12/17/Tailscale%E5%AE%9E%E6%88%98-%E7%B3%BB%E7%BB%9F%E8%87%AA%E5%B8%A6%E5%B1%8F%E5%B9%95%E5%85%B1%E4%BA%AB%E8%B7%A8%E7%BD%91%E8%BF%9C%E6%8E%A7Mac%E4%B8%8E%E5%AD%90%E7%BD%91%E8%B7%AF%E7%94%B1/" class="title">Tailscale实战：系统自带屏幕共享跨网远控Mac，附直连原理、速度上限与子网路由</a>
+              </p>
+              <p class="item-date">
+                <time datetime="2026-12-16T19:00:00.000Z" itemprop="datePublished">2026-12-17</time>
+              </p>
+            </div>
+          </li>
+          
+          <li>
+            
+            <div class="item-inner">
+              <p class="item-category">
+                <a class="category-link" href="/categories/AI-%E8%A7%82%E5%AF%9F/">AI 观察</a>
+              </p>
+              <p class="item-title">
+                <a href="/2026/09/19/%E8%AE%A9AI%E5%8F%AA%E5%81%9A%E5%88%A4%E6%96%AD%E9%A2%98%EF%BC%9ATypeSafe-Jev%E5%86%B3%E7%AD%96%E6%A8%A1%E5%9E%8B%E6%B7%B1%E5%BA%A6%E4%BD%93%E9%AA%8C%E4%B8%8E%E5%AE%9E%E6%B5%8B/" class="title">让 AI 只做判断题：TypeSafe Jev 决策模型深度体验（附申请方式与实测成本）</a>
+              </p>
+              <p class="item-date">
+                <time datetime="2026-09-19T12:30:00.000Z" itemprop="datePublished">2026-09-19</time>
+              </p>
+            </div>
+          </li>
+          
+          <li>
+            
+            <div class="item-inner">
+              <p class="item-category">
+                <a class="category-link" href="/categories/AI-%E8%A7%82%E5%AF%9F/">AI 观察</a>
+              </p>
+              <p class="item-title">
+                <a href="/2026/07/23/%E6%A2%81%E6%96%87%E9%94%8B%E5%9B%9B%E5%B0%8F%E6%97%B6%E6%8A%95%E8%B5%84%E4%BA%BA%E4%BC%9A%E8%AE%AE52%E6%9D%A1%E8%AF%AD%E5%BD%95/" class="title">梁文锋四小时投资人会议：52 条语录读懂 DeepSeek</a>
+              </p>
+              <p class="item-date">
+                <time datetime="2026-07-23T14:00:00.000Z" itemprop="datePublished">2026-07-23</time>
+              </p>
+            </div>
+          </li>
+          
+          <li>
+            
+            <div class="item-inner">
+              <p class="item-category">
+                <a class="category-link" href="/categories/%E6%8A%80%E6%9C%AF%E6%95%99%E7%A8%8B/">技术教程</a><i class="icon icon-angle-right"></i><a class="category-link" href="/categories/%E6%8A%80%E6%9C%AF%E6%95%99%E7%A8%8B/%E7%94%9F%E4%BA%A7%E5%8A%9B/">生产力</a>
+              </p>
+              <p class="item-title">
+                <a href="/2026/07/07/%E5%91%8A%E5%88%AB%E5%A4%8D%E5%88%B6%E7%B2%98%E8%B4%B4%EF%BC%9A%E6%88%91%E5%BC%80%E6%BA%90%E4%BA%86clipcmd%EF%BC%8C%E6%8A%8A%E5%89%AA%E8%B4%B4%E6%9D%BF%E5%91%BD%E4%BB%A4%E4%B8%80%E9%94%AE%E9%80%81%E5%88%B0%E7%BB%88%E7%AB%AF/" class="title">告别复制粘贴：我开源了 clipcmd，把剪贴板命令一键送到终端</a>
+              </p>
+              <p class="item-date">
+                <time datetime="2026-07-07T08:00:00.000Z" itemprop="datePublished">2026-07-07</time>
+              </p>
+            </div>
+          </li>
+          
+          <li>
+            
+            <div class="item-inner">
+              <p class="item-category">
+                <a class="category-link" href="/categories/%E6%8A%80%E6%9C%AF%E6%95%99%E7%A8%8B-%E7%94%9F%E4%BA%A7%E5%8A%9B/">技术教程 生产力</a>
+              </p>
+              <p class="item-title">
+                <a href="/2026/03/16/%E5%85%AC%E5%8F%B8Wi-Fi%E9%99%90%E5%88%B6%EF%BC%9F%E5%88%AB%E6%85%8C%EF%BC%81%E4%B8%80%E6%A0%B9USB%E7%BA%BF%E8%AE%A9MacBookPro%E5%AE%8C%E7%BE%8E%E6%93%8D%E6%8E%A7Android-16/" class="title">公司Wi-Fi限制？别慌！一根USB线让MacBookPro完美操控Android 16</a>
+              </p>
+              <p class="item-date">
+                <time datetime="2026-03-16T07:50:07.294Z" itemprop="datePublished">2026-03-16</time>
+              </p>
+            </div>
+          </li>
+          
+      </ul>
+    </div>
+  </div>
+  
+
+    
+  </div>
+</aside>
+
+  
+  
+<main class="main" role="main">
+  <div class="content">
+  <article id="post-OpenVPN-ikuai-NAS-虚拟机网络不通的完整排查与原理分析" class="article article-type-post" itemscope itemtype="http://schema.org/BlogPosting">
+    
+    <div class="article-header">
+      
+        
+  
+    <h1 class="article-title" itemprop="name">
+      OpenVPN + ikuai + NAS 虚拟机网络不通的完整排查与原理分析
+    </h1>
+  
+
+      
+      <div class="article-meta">
+        <span class="article-date">
+    <i class="icon icon-calendar-check"></i>
+	<a href="/2026/02/03/OpenVPN-ikuai-NAS-%E8%99%9A%E6%8B%9F%E6%9C%BA%E7%BD%91%E7%BB%9C%E4%B8%8D%E9%80%9A%E7%9A%84%E5%AE%8C%E6%95%B4%E6%8E%92%E6%9F%A5%E4%B8%8E%E5%8E%9F%E7%90%86%E5%88%86%E6%9E%90/" class="article-date">
+	  <time datetime="2026-02-03T09:16:03.000Z" itemprop="datePublished">2026-02-03</time>
+	</a>
+</span>
+        
+  <span class="article-category">
+    <i class="icon icon-folder"></i>
+    <a class="article-category-link" href="/categories/Network/">Network</a>►<a class="article-category-link" href="/categories/Network/Linux/">Linux</a>
+  </span>
+
+        
+  <span class="article-tag">
+    <i class="icon icon-tags"></i>
+	<a class="article-tag-link-link" href="/tags/NAS/" rel="tag">NAS</a>, <a class="article-tag-link-link" href="/tags/OpenVPN/" rel="tag">OpenVPN</a>, <a class="article-tag-link-link" href="/tags/ikuai/" rel="tag">ikuai</a>, <a class="article-tag-link-link" href="/tags/%E7%BD%91%E7%BB%9C%E6%8E%92%E9%9A%9C/" rel="tag">网络排障</a>, <a class="article-tag-link-link" href="/tags/%E8%99%9A%E6%8B%9F%E6%9C%BA/" rel="tag">虚拟机</a>
+  </span>
+
+
+        
+	<span class="article-read hidden-xs">
+	    <i class="icon icon-eye-fill" aria-hidden="true"></i>
+	    <span id="busuanzi_container_page_pv">
+			<span id="busuanzi_value_page_pv">0</span>
+		</span>
+	</span>
+
+
+        <span class="post-comment"><i class="icon icon-comment"></i> <a href="/2026/02/03/OpenVPN-ikuai-NAS-%E8%99%9A%E6%8B%9F%E6%9C%BA%E7%BD%91%E7%BB%9C%E4%B8%8D%E9%80%9A%E7%9A%84%E5%AE%8C%E6%95%B4%E6%8E%92%E6%9F%A5%E4%B8%8E%E5%8E%9F%E7%90%86%E5%88%86%E6%9E%90/#comments" class="article-comment-link">评论</a></span>
+        
+      </div>
+    </div>
+    <div class="article-entry marked-body" itemprop="articleBody">
+      
+        <h2 id="一、问题背景"><a href="#一、问题背景" class="headerlink" title="一、问题背景"></a>一、问题背景</h2><p>我的使用场景如下：</p>
+<ul>
+<li>公司电脑通过 <strong>OpenVPN</strong> 连接回家里的 <strong>ikuai 路由器</strong></li>
+<li>ikuai 局域网网段：<code>192.168.78.0/24</code></li>
+<li>ikuai IP：<code>192.168.78.1</code></li>
+<li>家里有一台 <strong>绿联 NAS</strong></li>
+<li>NAS 内运行 <strong>KVM 虚拟机</strong></li>
+<li>Ubuntu 虚拟机：<ul>
+<li>网卡：virtIO</li>
+<li>Bridge：<code>vnet-bridge0</code></li>
+<li>IP：<code>192.168.78.19</code></li>
+<li>默认网关：<code>192.168.78.1</code></li>
+</ul>
+</li>
+</ul>
+<hr>
+<h2 id="二、异常现象"><a href="#二、异常现象" class="headerlink" title="二、异常现象"></a>二、异常现象</h2><p>出现的问题非常“拧巴”：</p>
+<ul>
+<li>公司电脑 ✅ 可以 ping 通 <code>192.168.78.1</code></li>
+<li>公司电脑 ✅ 可以 ping 通局域网内其他实体主机（如 <code>192.168.78.239</code>)</li>
+<li>Ubuntu 虚拟机 ✅ 可以 ping 通路由器</li>
+<li><strong>公司电脑 ❌ ping 不通 Ubuntu 虚拟机</strong></li>
+<li><strong>公司电脑 ❌ SSH 连接 Ubuntu</strong></li>
+</ul>
+<p>直觉上非常容易误判为：</p>
+<ul>
+<li>Ubuntu 防火墙问题</li>
+<li>SSH 服务问题</li>
+<li>虚拟机网络配置错误</li>
+</ul>
+<p>但实际上，这些都不是根因。</p>
+<hr>
+<h2 id="三、真实网络拓扑（非常关键）"><a href="#三、真实网络拓扑（非常关键）" class="headerlink" title="三、真实网络拓扑（非常关键）"></a>三、真实网络拓扑（非常关键）</h2><p>真实的数据路径如下：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line"></span><br><span class="line">公司电脑</span><br><span class="line">│</span><br><span class="line">│ OpenVPN</span><br><span class="line">▼</span><br><span class="line">ikuai 路由器 (192.168.78.1)</span><br><span class="line">│</span><br><span class="line">├─ 实体主机（正常）</span><br><span class="line">│</span><br><span class="line">└─ NAS</span><br><span class="line">└─ Linux Bridge (vnet-bridge0)</span><br><span class="line">└─ Ubuntu VM (192.168.78.19)</span><br><span class="line"></span><br></pre></td></tr></table></figure>
+<p>这是一个 <strong>VPN + 路由器 + NAS 虚拟化桥接网络</strong> 的组合场景。</p>
+<hr>
+<h2 id="四、一个关键事实：去程是通的，回程是断的"><a href="#四、一个关键事实：去程是通的，回程是断的" class="headerlink" title="四、一个关键事实：去程是通的，回程是断的"></a>四、一个关键事实：去程是通的，回程是断的</h2><p>通过在 Ubuntu 虚拟机上抓包：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">sudo tcpdump -i any icmp or tcp port 22</span><br></pre></td></tr></table></figure>
+
+<p>可以确认：</p>
+<ul>
+<li>当公司电脑 ping &#x2F; SSH Ubuntu 时</li>
+<li><strong>Ubuntu 是能收到数据包的</strong></li>
+<li>但始终没有成功返回响应</li>
+</ul>
+<p>这说明：</p>
+<blockquote>
+<p><strong>网络不是“完全不通”，而是“单向可达”</strong></p>
+</blockquote>
+<hr>
+<h2 id="五、没有-SNAT-时，发生了什么？"><a href="#五、没有-SNAT-时，发生了什么？" class="headerlink" title="五、没有 SNAT 时，发生了什么？"></a>五、没有 SNAT 时，发生了什么？</h2><h3 id="1-Ubuntu-看到的源地址"><a href="#1-Ubuntu-看到的源地址" class="headerlink" title="1. Ubuntu 看到的源地址"></a>1. Ubuntu 看到的源地址</h3><p>没有做任何 NAT 时：</p>
+<ul>
+<li>Ubuntu 收到的数据包源 IP 是：</li>
+</ul>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">10.1.1.x   （OpenVPN 客户端地址池）</span><br></pre></td></tr></table></figure>
+
+<h3 id="2-Ubuntu-的路由认知"><a href="#2-Ubuntu-的路由认知" class="headerlink" title="2. Ubuntu 的路由认知"></a>2. Ubuntu 的路由认知</h3><p>Ubuntu 只知道：</p>
+<ul>
+<li>本地网段：<code>192.168.78.0/24</code></li>
+<li>默认网关：<code>192.168.78.1</code></li>
+</ul>
+<p>它<strong>并不知道</strong>：</p>
+<ul>
+<li><code>10.1.1.0/24</code> 是通过 OpenVPN 隧道进来的</li>
+<li>回包需要“特殊路径”</li>
+</ul>
+<p>于是它的行为是完全正确的：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">把回包交给默认网关（ikuai）</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="六、关键误区：为什么“同一个-ikuai”却回不去？"><a href="#六、关键误区：为什么“同一个-ikuai”却回不去？" class="headerlink" title="六、关键误区：为什么“同一个 ikuai”却回不去？"></a>六、关键误区：为什么“同一个 ikuai”却回不去？</h2><p>一个非常容易产生的误解是：</p>
+<blockquote>
+<p>ikuai 既是默认网关，又是 OpenVPN Server，<br>为什么它不知道这是 VPN 回包？</p>
+</blockquote>
+<p>原因在于：</p>
+<h3 id="1️⃣-L3-路由-vs-VPN-会话是两套系统"><a href="#1️⃣-L3-路由-vs-VPN-会话是两套系统" class="headerlink" title="1️⃣ L3 路由 vs VPN 会话是两套系统"></a>1️⃣ L3 路由 vs VPN 会话是两套系统</h3><ul>
+<li>Ubuntu → ikuai 的回包：<ul>
+<li>是 <strong>三层（L3）无状态 IP 报文</strong></li>
+</ul>
+</li>
+<li>OpenVPN 隧道：<ul>
+<li>是 <strong>依赖四层以上（UDP&#x2F;TCP + 会话状态）的有状态通道</strong></li>
+</ul>
+</li>
+</ul>
+<p>在没有 NAT 的情况下：</p>
+<ul>
+<li>ikuai 收到的只是：</li>
+</ul>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">来自 LAN，目标是 10.1.1.x 的普通 IP 包</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><strong>无法自动映射到某一个 VPN 会话</strong></li>
+<li>即使 VPN Server 就运行在 ikuai 上</li>
+</ul>
+<hr>
+<h2 id="七、为什么-SNAT-能一招解决问题"><a href="#七、为什么-SNAT-能一招解决问题" class="headerlink" title="七、为什么 SNAT 能一招解决问题"></a>七、为什么 SNAT 能一招解决问题</h2><h3 id="核心思想"><a href="#核心思想" class="headerlink" title="核心思想"></a>核心思想</h3><blockquote>
+<p><strong>不要让虚拟机看到 VPN 客户端的真实 IP</strong></p>
+</blockquote>
+<p>通过 SNAT：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">10.1.1.x  →  192.168.78.1</span><br></pre></td></tr></table></figure>
+
+<p>Ubuntu 实际看到的是：</p>
+<ul>
+<li>源地址：<code>192.168.78.1</code></li>
+</ul>
+<p>于是回包变成：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">Ubuntu → 192.168.78.1</span><br></pre></td></tr></table></figure>
+
+<h3 id="ikuai-此时能做什么？"><a href="#ikuai-此时能做什么？" class="headerlink" title="ikuai 此时能做什么？"></a>ikuai 此时能做什么？</h3><ul>
+<li>回包命中 <strong>连接跟踪表（conntrack）</strong></li>
+<li>ikuai 清楚知道：<ul>
+<li>这是自己 NAT 过的一条连接</li>
+<li>原始流量来自 OpenVPN 接口</li>
+</ul>
+</li>
+<li>自动执行：<ul>
+<li>反向 NAT</li>
+<li>回送至对应 VPN 隧道</li>
+</ul>
+</li>
+</ul>
+<p>👉 <strong>无状态问题，被转化成了有状态问题</strong></p>
+<hr>
+<h2 id="八、最终解决方案（ikuai-SNAT）"><a href="#八、最终解决方案（ikuai-SNAT）" class="headerlink" title="八、最终解决方案（ikuai SNAT）"></a>八、最终解决方案（ikuai SNAT）</h2><p>在 ikuai 防火墙 → NAT → 源地址转换 中新增规则：</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>动作</td>
+<td>源地址 NAT</td>
+</tr>
+<tr>
+<td>进接口</td>
+<td>OpenVPN（如 <code>sovpn</code>）</td>
+</tr>
+<tr>
+<td>出接口</td>
+<td>LAN（如 <code>lan1</code>）</td>
+</tr>
+<tr>
+<td>源地址</td>
+<td><code>10.1.1.0/24</code></td>
+</tr>
+<tr>
+<td>目的地址</td>
+<td><code>192.168.78.0/24</code></td>
+</tr>
+<tr>
+<td>NAT 地址</td>
+<td><code>192.168.78.1</code></td>
+</tr>
+<tr>
+<td>协议</td>
+<td>任意</td>
+</tr>
+</tbody></table>
+<p>规则生效后：</p>
+<ul>
+<li>ping 正常</li>
+<li>SSH 正常</li>
+<li>其他服务端口均可访问</li>
+</ul>
+<hr>
+<h2 id="九、为什么-ping-不能用于判断“哪里不通”"><a href="#九、为什么-ping-不能用于判断“哪里不通”" class="headerlink" title="九、为什么 ping 不能用于判断“哪里不通”"></a>九、为什么 ping 不能用于判断“哪里不通”</h2><p><code>ping</code> 的本质是：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">Echo Request → Echo Reply</span><br></pre></td></tr></table></figure>
+
+<p>任何一侧失败，结果都是：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">Request timeout</span><br></pre></td></tr></table></figure>
+
+<p><strong>它无法告诉你：</strong></p>
+<ul>
+<li>是没发出去</li>
+<li>还是发出去了回不来</li>
+</ul>
+<p>在 VPN &#x2F; 虚拟化场景中，正确的排障方式是：</p>
+<ul>
+<li><code>tcpdump</code> 抓包（是否到达）</li>
+<li>NAT &#x2F; conntrack 状态</li>
+<li>路由与回程路径分析</li>
+</ul>
+<hr>
+<h2 id="十、方法论总结（最重要）"><a href="#十、方法论总结（最重要）" class="headerlink" title="十、方法论总结（最重要）"></a>十、方法论总结（最重要）</h2><p>这次问题的本质不是：</p>
+<ul>
+<li>Ubuntu 配错</li>
+<li>SSH 配错</li>
+<li>虚拟机配置错</li>
+</ul>
+<p>而是一个<strong>非常典型的工程问题</strong>：</p>
+<blockquote>
+<p><strong>VPN + 虚拟化桥接网络下，<br>回程路径缺失会话映射</strong></p>
+</blockquote>
+<p>记住一句话即可：</p>
+<blockquote>
+<p><strong>只要看到：VPN 能进、实体机能通、虚拟机不通，<br>先想回程路径，再想防火墙。</strong></p>
+</blockquote>
+<hr>
+<h2 id="十一、延伸思考"><a href="#十一、延伸思考" class="headerlink" title="十一、延伸思考"></a>十一、延伸思考</h2><p>类似问题同样会出现在：</p>
+<ul>
+<li>Docker Bridge</li>
+<li>KVM &#x2F; libvirt</li>
+<li>多 VPN 并存</li>
+<li>多 WAN 场景</li>
+</ul>
+<p>解决思路永远是三选一：</p>
+<ol>
+<li>SNAT（最简单、最稳定）</li>
+<li>明确的反向路由</li>
+<li>策略路由 + 会话绑定</li>
+</ol>
+<hr>
+<p><em>记录一次真实问题，比十篇教程更有价值。</em></p>
+
+      
+    </div>
+    <div class="article-footer">
+      <blockquote class="mt-2x">
+  <ul class="post-copyright list-unstyled">
+    
+    <li class="post-copyright-link hidden-xs">
+      <strong>本文链接：</strong>
+      <a href="http://gggwb.github.io/2026/02/03/OpenVPN-ikuai-NAS-%E8%99%9A%E6%8B%9F%E6%9C%BA%E7%BD%91%E7%BB%9C%E4%B8%8D%E9%80%9A%E7%9A%84%E5%AE%8C%E6%95%B4%E6%8E%92%E6%9F%A5%E4%B8%8E%E5%8E%9F%E7%90%86%E5%88%86%E6%9E%90/" title="OpenVPN + ikuai + NAS 虚拟机网络不通的完整排查与原理分析" target="_blank" rel="external">http://gggwb.github.io/2026/02/03/OpenVPN-ikuai-NAS-虚拟机网络不通的完整排查与原理分析/</a>
+    </li>
+    
+    <li class="post-copyright-license">
+      <strong>版权声明： </strong> 本博客所有文章除特别声明外，均采用 <a href="http://creativecommons.org/licenses/by/4.0/deed.zh" target="_blank" rel="external">CC BY 4.0 CN协议</a> 许可协议。转载请注明出处！
+    </li>
+  </ul>
+</blockquote>
+
+
+<div class="panel panel-default panel-badger">
+  <div class="panel-body">
+    <figure class="media">
+      <div class="media-left">
+        <a href="https://github.com/gggwb" target="_blank" class="img-burn thumb-sm visible-lg">
+          <img src="/images/avatar.jpg" class="img-rounded w-full" alt="">
+        </a>
+      </div>
+      <div class="media-body">
+        <h3 class="media-heading"><a href="https://github.com/gggwb" target="_blank"><span class="text-dark">浪浪山小郎君</span><small class="ml-1x">Developer</small></a></h3>
+        <div>Dream big, work hard, stay focused.</div>
+      </div>
+    </figure>
+  </div>
+</div>
+
+
+    </div>
+  </article>
+  
+    
+  <section id="comments">
+  	
+      <div id="vcomments"></div>
+    
+  </section>
+
+
+  
+</div>
+
+  <nav class="bar bar-footer clearfix" data-stick-bottom>
+  <div class="bar-inner">
+  
+  <ul class="pager pull-left">
+    
+    <li class="prev">
+      <a href="/2026/02/03/%E5%9C%A8Ubuntu-Server%E8%99%9A%E6%8B%9F%E6%9C%BA%E4%B8%AD%E9%83%A8%E7%BD%B2Clawdbot%EF%BC%8C%E6%89%93%E9%80%A0%E4%BD%A0%E7%9A%84AI%E7%AE%A1%E5%AE%B6/" title="在Ubuntu Server虚拟机中部署Clawdbot，打造你的AI管家"><i class="icon icon-angle-left" aria-hidden="true"></i><span>&nbsp;&nbsp;上一篇</span></a>
+    </li>
+    
+    
+    <li class="next">
+      <a href="/2026/01/25/%E5%91%8A%E5%88%AB%E9%87%8D%E5%A4%8D%E8%BE%93%E5%85%A5%EF%BC%9A%E6%88%91%E5%BC%80%E5%8F%91%E4%BA%86%E4%B8%80%E6%AC%BE%20Chrome%20%E6%95%88%E7%8E%87%E6%89%A9%E5%B1%95/" title="告别重复输入：我开发了一款 Chrome 效率扩展"><span>下一篇&nbsp;&nbsp;</span><i class="icon icon-angle-right" aria-hidden="true"></i></a>
+    </li>
+    
+    
+  </ul>
+  
+  
+  <!-- Button trigger modal -->
+  <button type="button" class="btn btn-fancy btn-donate pop-onhover bg-gradient-warning" data-toggle="modal" data-target="#donateModal"><span>赏</span></button>
+  <!-- <div class="wave-icon wave-icon-danger btn-donate" data-toggle="modal" data-target="#donateModal">
+    <div class="wave-circle"><span class="icon"><i class="icon icon-bill"></i></span></div>
+  </div> -->
+  
+  
+  <div class="bar-right">
+    
+    <div class="share-component" data-sites="weibo,qq,wechat,facebook,twitter" data-mobile-sites="weibo,qq,qzone"></div>
+    
+  </div>
+  </div>
+</nav>
+  
+<!-- Modal -->
+<div class="modal modal-center modal-small modal-xs-full fade" id="donateModal" tabindex="-1" role="dialog">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content donate">
+      <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+      <div class="modal-body">
+        <div class="donate-box">
+          <div class="donate-head">
+            <p>感谢您的支持，我会继续努力的!</p>
+          </div>
+          <div class="tab-content">
+            <div role="tabpanel" class="tab-pane fade active in" id="alipay">
+              <div class="donate-payimg">
+                <img src="/images/donate/alipayimg.png" alt="扫码支持" title="扫一扫" />
+              </div>
+              <p class="text-muted mv">扫码打赏，你说多少就多少</p>
+              <p class="text-grey">打开支付宝扫一扫，即可进行扫码打赏哦</p>
+            </div>
+            <div role="tabpanel" class="tab-pane fade" id="wechatpay">
+              <div class="donate-payimg">
+                <img src="/images/donate/wechatpayimg.png" alt="扫码支持" title="扫一扫" />
+              </div>
+              <p class="text-muted mv">扫码打赏，你说多少就多少</p>
+              <p class="text-grey">打开微信扫一扫，即可进行扫码打赏哦</p>
+            </div>
+          </div>
+          <div class="donate-footer">
+            <ul class="nav nav-tabs nav-justified" role="tablist">
+              <li role="presentation" class="active">
+                <a href="#alipay" id="alipay-tab" role="tab" data-toggle="tab" aria-controls="alipay" aria-expanded="true"><i class="icon icon-alipay"></i> 支付宝</a>
+              </li>
+              <li role="presentation" class="">
+                <a href="#wechatpay" role="tab" id="wechatpay-tab" data-toggle="tab" aria-controls="wechatpay" aria-expanded="false"><i class="icon icon-wepay"></i> 微信支付</a>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+</main>
+
+  <footer class="footer" itemscope itemtype="http://schema.org/WPFooter">
+	
+	
+    <ul class="social-links">
+    	
+        <li><a href="https://github.com/gggwb" target="_blank" title="Github" data-toggle=tooltip data-placement=top><i class="icon icon-github"></i></a></li>
+        
+        <li><a href="http://weibo.com/" target="_blank" title="Weibo" data-toggle=tooltip data-placement=top><i class="icon icon-weibo"></i></a></li>
+        
+        <li><a href="https://twitter.com/" target="_blank" title="Twitter" data-toggle=tooltip data-placement=top><i class="icon icon-twitter"></i></a></li>
+        
+        <li><a href="https://www.behance.net/" target="_blank" title="Behance" data-toggle=tooltip data-placement=top><i class="icon icon-behance"></i></a></li>
+        
+        <li><a href="/atom.xml" target="_blank" title="Rss" data-toggle=tooltip data-placement=top><i class="icon icon-rss"></i></a></li>
+        
+    </ul>
+
+    <div class="copyright">
+    	
+        <div class="publishby">
+        	Theme by <a href="https://github.com/cofess" target="_blank"> cofess </a>base on <a href="https://github.com/cofess/hexo-theme-pure" target="_blank">pure</a>.
+        </div>
+    </div>
+</footer>
+  <script src="//cdn.jsdelivr.net/npm/jquery@1.12.4/dist/jquery.min.js"></script>
+<script>
+window.jQuery || document.write('<script src="js/jquery.min.js"><\/script>')
+</script>
+
+<script src="/js/plugin.min.js"></script>
+
+
+<script src="/js/application.js"></script>
+
+
+    <script>
+(function (window) {
+    var INSIGHT_CONFIG = {
+        TRANSLATION: {
+            POSTS: '文章',
+            PAGES: '页面',
+            CATEGORIES: '分类',
+            TAGS: '标签',
+            UNTITLED: '(未命名)',
+        },
+        ROOT_URL: '/',
+        CONTENT_URL: '/content.json',
+    };
+    window.INSIGHT_CONFIG = INSIGHT_CONFIG;
+})(window);
+</script>
+
+<script src="/js/insight.js"></script>
+
+
+
+
+
+
+   
+<script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+
+
+
+
+   
+    
+  <script src="//cdn1.lncld.net/static/js/3.0.4/av-min.js"></script>
+  <script src="//cdn.jsdelivr.net/npm/valine"></script>
+  <script type="text/javascript">
+  var GUEST = ['nick', 'mail', 'link'];
+  var meta = 'nick,mail,link';
+  meta = meta.split(',').filter(function(item) {
+    return GUEST.indexOf(item) > -1;
+  });
+  new Valine({
+    el: '#vcomments',
+    verify: false,
+    notify: false,
+    appId: '',
+    appKey: '',
+    placeholder: 'Just go go',
+    avatar: 'mm',
+    meta: meta,
+    pageSize: '10' || 10,
+    visitor: false
+  });
+  </script>
+
+     
+
+
+
+
+
+
+
+</body>
+</html>
